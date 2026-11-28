@@ -7,7 +7,7 @@
 <title>Alles Gute, Mirela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=58">
+<link rel="stylesheet" href="style.css?v=59">
 </head>
 <body>
 <div class="lock-screen" id="lockScreen" hidden>
@@ -55,11 +55,14 @@
   </section>
   <section class="quiz" id="quiz" hidden aria-live="polite"></section>
   <div class="day-head">
-    <h2>Dein Tag</h2>
+    <button type="button" class="day-toggle" id="dayToggle" aria-expanded="false" aria-controls="timeline">
+      <h2>Dein Tag</h2>
+      <span class="day-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
     <div class="progress"><div class="bar"><span id="bar"></span></div><span id="count"></span></div>
   </div>
   <section class="weather" id="weather" hidden></section>
-  <ol class="timeline" id="timeline"><li class="status">Dein Tag wird geladen …</li></ol>
+  <ol class="timeline" id="timeline" hidden><li class="status">Dein Tag wird geladen …</li></ol>
   <section class="letter" id="letter" hidden></section>
   <section class="album" id="album" hidden></section>
   <p class="sign">Von Bejhan, mit Liebe.</p>
@@ -812,6 +815,25 @@
     o.addEventListener('click', close);
     setTimeout(close, 3800);
   }
+
+
+  // Tagesplan auf- und zuklappen (zu Beginn zugeklappt, Zustand pro Gerät gemerkt)
+  (function(){
+    var KEY = 'mirela-day-open', open = false;
+    try { open = localStorage.getItem(KEY) === '1'; } catch (e) {}
+    function apply(first){
+      $('timeline').hidden = !open;
+      $('dayToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+      $('dayToggle').classList.toggle('open', open);
+      if (open && !first) { lastKey = ''; load(); }
+    }
+    $('dayToggle').addEventListener('click', function(){
+      open = !open;
+      try { localStorage.setItem(KEY, open ? '1' : '0'); } catch (e) {}
+      apply(false);
+    });
+    apply(true);
+  })();
 
   function confetti(){
     if (reduceMotion) return;

@@ -580,3 +580,12 @@ canvas.confetti.on{display:block}
 .reveal-row input{flex:1;min-width:0}
 .reveal-row button{flex:none;min-height:44px}
 .chip.chip-timer{background:var(--gold-soft);color:var(--ink)}
+/* Tagesplan aufklappbar */
+.day-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:0;padding:0;margin:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;box-shadow:none;font:inherit}
+.day-toggle:hover{background:none}
+.day-toggle h2{margin:0}
+.day-chev{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--lake);display:inline-flex;align-items:center;justify-content:center;transition:transform .25s ease}
+.day-chev svg{width:20px;height:20px}
+.day-toggle.open .day-chev{transform:rotate(180deg)}
+.timeline[hidden]{display:none}
+.day-head:has(.day-toggle:not(.open)){margin-bottom:0}
