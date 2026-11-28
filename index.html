@@ -7,7 +7,7 @@
 <title>Alles Gute, Mirela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="style.css?v=60">
 </head>
 <body>
 <div class="lock-screen" id="lockScreen" hidden>
@@ -638,7 +638,7 @@
     var html = '<div class="quiz-head"><p class="eyebrow">Ich will\'s wissen</p><h2>Fragen an dich</h2>'+
       '<div class="quiz-stat"><p>'+stat+'</p><div class="quiz-dots" aria-hidden="true">'+dots+'</div></div></div>';
     if (cards.length) html += '<div class="quiz-cards">' + cards.map(function(q){ return quizThanks === q.id ? thanksCard(q) : quizCard(q, quizList.indexOf(q) + 1); }).join('') + '</div>';
-    else html += '<p class="quiz-done">Danke für alle Antworten! Vielleicht kommen bis zu deinem Geburtstag noch ein paar Fragen dazu.</p>';
+    else html += '<p class="quiz-done">Danke für alle Antworten!</p>';
     if (answered.length) {
       html += '<details class="quiz-past"><summary>Deine Antworten ('+answered.length+')</summary><ol>'+
         quizList.map(function(q){
