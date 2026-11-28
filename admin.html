@@ -7,7 +7,7 @@
 <title>Steuerung · Mirelas Tag</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="style.css?v=61">
 </head>
 <body>
 <main class="wrap">
@@ -511,6 +511,10 @@
     if (!r4.error) { extras = {}; (r4.data || []).forEach(function(x){ extras[x.key] = x; }); }
     var r5 = await sb.from('photos').select('*').order('created_at');
     photos = r5.error ? [] : (r5.data || []);
+    photos.sort(function(a, b){
+      var ta = Date.parse(a.taken_at || a.created_at), tb = Date.parse(b.taken_at || b.created_at);
+      return ta - tb || String(a.orig_name || '').localeCompare(String(b.orig_name || '')) || Date.parse(a.created_at) - Date.parse(b.created_at);
+    });
     var missing = photos.filter(function(p){ return !thumbs[p.path]; }).map(function(p){ return p.path; });
     if (missing.length) {
       var su = await sb.storage.from('photos').createSignedUrls(missing, 3600);
@@ -987,6 +991,35 @@
         a.revealed ? 'Album wieder verborgen.' : 'Album freigeschaltet. Mirela sieht jetzt alle Fotos.');
   });
 
+  // Aufnahmedatum aus den EXIF-Daten lesen (JPEG). Ohne EXIF: Änderungsdatum der Datei.
+  async function takenAt(file){
+    try {
+      if (/jpe?g$/i.test(file.type) || /\.jpe?g$/i.test(file.name)) {
+        var buf = await file.slice(0, 262144).arrayBuffer(), v = new DataView(buf);
+        if (v.getUint16(0) === 0xFFD8) {
+          var off = 2;
+          while (off + 4 < v.byteLength) {
+            var marker = v.getUint16(off), len = v.getUint16(off + 2);
+            if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966) {
+              var t = off + 10, le = v.getUint16(t) === 0x4949;
+              var u16 = function(o){ return v.getUint16(t + o, le); }, u32 = function(o){ return v.getUint32(t + o, le); };
+              var str = function(o, n){ var r = ''; for (var k = 0; k < n; k++) { var ch = v.getUint8(t + o + k); if (!ch) break; r += String.fromCharCode(ch); } return r; };
+              var readIfd = function(o){ var out = {}, n = u16(o); for (var k = 0; k < n; k++) { var e = o + 2 + k * 12, tag = u16(e); out[tag] = { type: u16(e + 2), count: u32(e + 4), val: u32(e + 8) }; } return out; };
+              var ifd0 = readIfd(u32(4)), raw = null;
+              if (ifd0[0x8769]) { var ex = readIfd(ifd0[0x8769].val); if (ex[0x9003]) raw = str(ex[0x9003].val, 19); else if (ex[0x9004]) raw = str(ex[0x9004].val, 19); }
+              if (!raw && ifd0[0x0132]) raw = str(ifd0[0x0132].val, 19);
+              var m = raw && /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(raw);
+              if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).toISOString();
+              break;
+            }
+            if ((marker & 0xFF00) !== 0xFF00) break;
+            off += 2 + len;
+          }
+        }
+      }
+    } catch (e) {}
+    return file.lastModified ? new Date(file.lastModified).toISOString() : null;
+  }
   async function shrink(file){
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
     try {
@@ -1007,14 +1040,15 @@
     busy = true; render(); say($('msg'), 'Fotos werden vorbereitet …');
     var steps = [];
     for (var i = 0; i < list.length; i++) {
+      var taken = await takenAt(list[i]);
       var blob = await shrink(list[i]);
       if (blob.size > 20971520) { busy = false; render(); say($('msg'), list[i].name + ' ist grösser als 20 MB.', true); return; }
-      (function(b, orig){
+      (function(b, orig, taken){
         var ext = b.type === 'image/jpeg' ? 'jpg' : (orig.name.split('.').pop() || 'jpg').toLowerCase();
         var path = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '.' + ext;
         steps.push(function(){ return sb.storage.from('photos').upload(path, b, { contentType: b.type || orig.type || 'image/jpeg', upsert: false }); });
-        steps.push(function(){ return sb.from('photos').insert({ path: path }); });
-      })(blob, list[i]);
+        steps.push(function(){ return sb.from('photos').insert({ path: path, taken_at: taken, orig_name: orig.name || null }); });
+      })(blob, list[i], taken);
     }
     busy = false;
     await run(steps, list.length === 1 ? 'Foto hochgeladen.' : list.length + ' Fotos hochgeladen.');
