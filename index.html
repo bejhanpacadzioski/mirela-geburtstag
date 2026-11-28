@@ -7,7 +7,7 @@
 <title>Alles Gute, Mirela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
 <div class="lock-screen" id="lockScreen" hidden>
@@ -249,7 +249,7 @@
       return;
     }
     box.className = 'letter open' + (letterWasOpen === false ? ' fresh' : '');
-    box.innerHTML = '<h2>'+esc(l.title || 'Für dich')+'</h2><div class="letter-body">'+esc(l.body || '')+'</div><p class="letter-sign">Bejhan</p>';
+    box.innerHTML = (l.title ? '<h2>'+esc(l.title)+'</h2>' : '')+'<div class="letter-body">'+esc(l.body || '')+'</div><p class="letter-sign">Bejhan</p>';
     letterWasOpen = true;
   }
 
