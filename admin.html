@@ -7,7 +7,7 @@
 <title>Steuerung · Mirelas Tag</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=61">
+<link rel="stylesheet" href="style.css?v=62">
 </head>
 <body>
 <main class="wrap">
@@ -1041,11 +1041,12 @@
     var steps = [];
     for (var i = 0; i < list.length; i++) {
       var taken = await takenAt(list[i]);
-      var blob = await shrink(list[i]);
-      if (blob.size > 20971520) { busy = false; render(); say($('msg'), list[i].name + ' ist grösser als 20 MB.', true); return; }
+      // Original unverändert hochladen: volle Grösse, gleicher Dateiname
+      var blob = list[i];
+      if (blob.size > 52428800) { busy = false; render(); say($('msg'), list[i].name + ' ist grösser als 50 MB.', true); return; }
       (function(b, orig, taken){
-        var ext = b.type === 'image/jpeg' ? 'jpg' : (orig.name.split('.').pop() || 'jpg').toLowerCase();
-        var path = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '.' + ext;
+        var safe = (orig.name || 'foto.jpg').replace(/[\\/#?%\u0000-\u001f]/g, '_');
+        var path = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + '/' + safe;
         steps.push(function(){ return sb.storage.from('photos').upload(path, b, { contentType: b.type || orig.type || 'image/jpeg', upsert: false }); });
         steps.push(function(){ return sb.from('photos').insert({ path: path, taken_at: taken, orig_name: orig.name || null }); });
       })(blob, list[i], taken);

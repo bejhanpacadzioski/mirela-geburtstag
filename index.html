@@ -7,7 +7,7 @@
 <title>Alles Gute, Mirela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=61">
+<link rel="stylesheet" href="style.css?v=62">
 </head>
 <body>
 <div class="lock-screen" id="lockScreen" hidden>
@@ -277,10 +277,14 @@
       (await signUrls('photos', photos.map(function(p){ return p.path; }))).forEach(function(r){ if (r.signedUrl) urls[r.path] = r.signedUrl; });
     }
     box.className = 'album open' + (albumWasOpen === false ? ' fresh' : '');
-    box.innerHTML = '<h2>'+esc(a.title || 'Unser Tag in Bildern')+'</h2>' +
-      (photos.length ? '<ul class="grid">' + photos.map(function(p){
+    albumPhotos = photos.filter(function(p){ return urls[p.path]; }).map(function(p){ return { url: urls[p.path], name: p.name || p.path.split('/').pop() }; });
+    box.innerHTML = '<div class="album-head"><h2>'+esc(a.title || 'Unser Tag in Bildern')+'</h2>'+
+      (albumPhotos.length > 1 ? '<button type="button" class="album-all">'+DL_ICON+'<span>Alle herunterladen</span></button>' : '')+'</div>' +
+      (photos.length ? '<ul class="grid">' + photos.map(function(p, i){
         var u = urls[p.path]; if (!u) return '';
+        var nm = p.name || p.path.split('/').pop();
         return '<li><a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="'+esc(p.caption || 'Foto von unserem Tag')+'" loading="lazy"></a>'+
+          '<button type="button" class="album-dl" data-url="'+esc(u)+'" data-name="'+esc(nm)+'" aria-label="'+esc(nm)+' herunterladen">'+DL_ICON+'</button>'+
           (p.caption ? '<span class="cap">'+esc(p.caption)+'</span>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="muted">Noch keine Fotos.</p>');
     albumWasOpen = true;
@@ -834,6 +838,55 @@
     });
     apply(true);
   })();
+
+
+  // ---------- Fotos herunterladen (Original, gleicher Name) ----------
+  var DL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var albumPhotos = [];
+  function saveBlob(blob, name){
+    var a = document.createElement('a'), u = URL.createObjectURL(blob);
+    a.href = u; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 4000);
+  }
+  async function fetchBlob(url){ var r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }
+  function loadZip(){
+    return window.JSZip ? Promise.resolve(window.JSZip) : new Promise(function(res, rej){
+      var sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      sc.onload = function(){ res(window.JSZip); }; sc.onerror = rej; document.head.appendChild(sc);
+    });
+  }
+  $('album').addEventListener('click', async function(e){
+    var one = e.target.closest('.album-dl');
+    if (one) {
+      e.preventDefault(); if (one.disabled) return;
+      one.disabled = true; one.classList.add('busy');
+      try { saveBlob(await fetchBlob(one.dataset.url), one.dataset.name); }
+      catch (err) { window.open(one.dataset.url, '_blank'); }
+      one.disabled = false; one.classList.remove('busy');
+      return;
+    }
+    var all = e.target.closest('.album-all');
+    if (all && !all.disabled) {
+      var label = all.querySelector('span'); all.disabled = true;
+      try {
+        var JSZip = await loadZip(), zip = new JSZip(), used = {};
+        for (var i = 0; i < albumPhotos.length; i++) {
+          label.textContent = 'Lädt ' + (i + 1) + ' von ' + albumPhotos.length + ' …';
+          var nm = albumPhotos[i].name, base = nm, k = 2;
+          while (used[nm]) { nm = base.replace(/(\.[^.]*)?$/, function(x){ return ' (' + k + ')' + (x || ''); }); k++; }
+          used[nm] = true;
+          zip.file(nm, await fetchBlob(albumPhotos[i].url));
+        }
+        label.textContent = 'Wird gepackt …';
+        saveBlob(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), 'Unser Tag in Bildern.zip');
+        label.textContent = 'Alle herunterladen';
+      } catch (err) {
+        label.textContent = 'Hat nicht geklappt, nochmals versuchen';
+      }
+      all.disabled = false;
+    }
+  });
 
   function confetti(){
     if (reduceMotion) return;
