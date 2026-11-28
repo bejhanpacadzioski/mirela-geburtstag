@@ -7,7 +7,7 @@
 <title>Alles Gute, Mirela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
 <div class="lock-screen" id="lockScreen" hidden>
@@ -1008,6 +1008,8 @@
   async function loadWeather(){
     var box = $('weather');
     weatherLoadedFor = BIRTHDAY;
+    // Wetter nach dem Geburtstag ausgeblendet
+    box.hidden = true; box.innerHTML = ''; return;
     // Erst 5 Tage vor dem Tag einblenden
     var today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
     var daysLeft = Math.round((Date.parse(BIRTHDAY + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
