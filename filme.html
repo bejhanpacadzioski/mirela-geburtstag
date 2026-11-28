@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Unsere Filmliste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=62">
+<style>
+  .films-head{margin-bottom:8px}
+  .films-head p{margin:6px 0 0;color:var(--muted)}
+  .films{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:film}
+  .film{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;counter-increment:film}
+  .film-top{display:flex;align-items:baseline;gap:12px}
+  .film-top::before{content:counter(film);flex:none;width:28px;height:28px;border-radius:50%;background:var(--lake);color:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;transform:translateY(-2px)}
+  .film h2{margin:0;font-family:var(--display);font-weight:400;font-size:22px;line-height:1.2}
+  .film-meta{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .film-meta span{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 9px;border-radius:99px;background:var(--gold-soft);color:var(--ink)}
+  .film-meta span.year{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .film p.desc{margin:0;line-height:1.55}
+  .film a.trailer{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:8px 14px;border-radius:10px;background:var(--lake);color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+  .film a.trailer:hover{filter:brightness(1.08)}
+  .film a.trailer svg{width:16px;height:16px}
+  .back{display:inline-block;margin-top:8px;color:var(--lake);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="films-head">
+    <p class="eyebrow">Für unsere Filmabende</p>
+    <h1>Unsere Filmliste</h1>
+    <p>Lachen, Spannung und ein bisschen Romantik. Such dir einen aus.</p>
+  </header>
+
+  <ol class="films" id="films"></ol>
+
+  <a class="back" href="./">← Zurück zu deinem Tag</a>
+</main>
+<script>
+(function(){
+  var FILMS = [
+    { t: 'Die Unfassbaren – Now You See Me', y: 2013, d: '115 Min.', g: ['Thriller', 'Krimi'],
+      s: 'Vier Zauberkünstler rauben während ihrer Shows Banken aus und verteilen das Geld ans Publikum. Ein FBI-Agent versucht, ihnen auf die Schliche zu kommen. Voller Tricks und Wendungen.',
+      q: 'Die Unfassbaren Now You See Me Trailer Deutsch' },
+    { t: 'Game Night', y: 2018, d: '100 Min.', g: ['Komödie', 'Krimi'],
+      s: 'Ein Spieleabend unter Freunden gerät völlig aus dem Ruder: Die geplante Krimi-Inszenierung wird plötzlich zur echten Entführung, und niemand weiss mehr, was noch Spiel ist.',
+      q: 'Game Night 2018 Trailer Deutsch' },
+    { t: 'Crazy, Stupid, Love', y: 2011, d: '118 Min.', g: ['Romantische Komödie'],
+      s: 'Frisch getrennt lässt sich Cal (Steve Carell) vom Frauenhelden Jacob (Ryan Gosling) das Flirten beibringen. Witzig, herzlich und mit einer Wendung, die man nicht kommen sieht.',
+      q: 'Crazy Stupid Love Trailer Deutsch' },
+    { t: 'Ticket ins Paradies', y: 2022, d: '104 Min.', g: ['Romantische Komödie'],
+      s: 'George Clooney und Julia Roberts spielen ein zerstrittenes Ex-Paar, das gemeinsam nach Bali reist, um die überstürzte Hochzeit ihrer Tochter zu verhindern.',
+      q: 'Ticket ins Paradies Trailer Deutsch' },
+    { t: '22 Jump Street', y: 2014, d: '112 Min.', g: ['Action', 'Komödie'],
+      s: 'Die Polizisten Schmidt (Jonah Hill) und Jenko (Channing Tatum) ermitteln wieder verdeckt, diesmal am College. Die Fortsetzung von 21 Jump Street, mit vielen Anspielungen auf Teil eins.',
+      q: '22 Jump Street Trailer Deutsch' },
+    { t: 'Mein Bester & Ich', y: 2017, d: '126 Min.', g: ['Komödie', 'Drama'],
+      s: 'Der arbeitslose Dell (Kevin Hart) wird Pfleger des querschnittgelähmten Millionärs Phillip (Bryan Cranston). Aus zwei völlig verschiedenen Welten entsteht eine Freundschaft. Lustig und berührend, nach einer wahren Geschichte.',
+      q: 'Mein Bester und Ich The Upside Trailer Deutsch' },
+    { t: 'Isn\'t It Romantic', y: 2019, d: '89 Min.', g: ['Romantische Komödie', 'Fantasy'],
+      s: 'Die New Yorker Architektin Natalie hält nichts von Liebeskomödien, bis sie nach einem Unfall plötzlich in einer aufwacht. Mit allem Kitsch, den sie so hasst.',
+      q: 'Isn\'t It Romantic Trailer Deutsch' },
+    { t: 'Shadow Chase – Im Netz der Diebe', y: 2025, d: '142 Min.', g: ['Action', 'Krimi', 'Thriller'],
+      s: 'Jackie Chan als pensionierter Überwachungsexperte der Polizei von Macau. Er soll ein junges Team bei der Jagd auf einen gerissenen Verbrecher und seine Bande unterstützen.',
+      q: 'Shadow Chase Im Netz der Diebe Trailer Deutsch' }
+  ];
+  var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  document.getElementById('films').innerHTML = FILMS.map(function(f){
+    return '<li class="film"><div class="film-top"><h2>'+esc(f.t)+'</h2></div>'+
+      '<p class="film-meta">'+f.g.map(function(g){ return '<span>'+esc(g)+'</span>'; }).join('')+'<span class="year">'+f.y+' · '+esc(f.d)+'</span></p>'+
+      '<p class="desc">'+esc(f.s)+'</p>'+
+      '<a class="trailer" href="https://www.youtube.com/results?search_query='+encodeURIComponent(f.q)+'" target="_blank" rel="noopener">'+PLAY+'Trailer ansehen</a></li>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
