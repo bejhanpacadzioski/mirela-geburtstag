@@ -625,3 +625,4 @@ canvas.confetti.on{display:block}
 .refresh-fab.spin svg{animation:fabspin .8s linear infinite}
 @keyframes fabspin{to{transform:rotate(360deg)}}
 @media (max-width:480px){.refresh-fab span{display:none}.refresh-fab{width:52px;height:52px;padding:0;justify-content:center}}
+.texts summary .chip{margin-left:8px;vertical-align:middle;font-size:12px}

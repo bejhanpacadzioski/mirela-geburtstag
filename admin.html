@@ -7,7 +7,7 @@
 <title>Steuerung · Mirelas Tag</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 </head>
 <body>
 <main class="wrap">
@@ -137,8 +137,8 @@
     </div>
     </details>
     <div class="actions"><button class="ghost" id="logout" type="button">Abmelden</button></div>
-    <section class="extra" id="quizBox">
-      <div class="extra-head"><h2>Fragen an Mirela</h2><span class="chip" id="quizChip">–</span></div>
+    <details class="texts quiz-box" id="quizBox">
+      <summary>Fragen an Mirela <span class="chip" id="quizChip">–</span></summary>
       <p class="opt">Mirela beantwortet die Fragen frei oder wählt aus deinen Antworten. Es gibt kein richtig oder falsch. Ihre Antworten siehst du hier, und sie kann sie später noch ändern.</p>
       <ol class="qa-list" id="quizList"></ol>
       <div class="actions"><button type="button" id="quizNew">Neue Frage</button></div>
@@ -158,7 +158,7 @@
         <label class="check"><input type="checkbox" id="q-pub"> Gleich aufschalten</label>
         <div class="actions"><button type="submit" id="quizSave">Frage speichern</button><button type="button" class="ghost" id="quizCancel">Abbrechen</button></div>
       </form>
-    </section>
+    </details>
 
     <section class="extra" id="letterBox">
       <div class="extra-head"><h2>Geburtstagskarte</h2><span class="chip" id="letterChip">Gesperrt</span></div>
@@ -948,6 +948,8 @@
   $('logBox').addEventListener('toggle', function(){ if ($('logBox').open) loadLog(); });
   // Programmpunkte als Ganzes zu-/aufklappen, Zustand merken
   try { $('entriesBox').open = localStorage.getItem('admin-entries-open') === '1'; } catch (e) {}
+  try { $('quizBox').open = localStorage.getItem('admin-quiz-open') === '1'; } catch (e) {}
+  $('quizBox').addEventListener('toggle', function(){ try { localStorage.setItem('admin-quiz-open', $('quizBox').open ? '1' : '0'); } catch (e) {} });
   $('entriesBox').addEventListener('toggle', function(){ try { localStorage.setItem('admin-entries-open', $('entriesBox').open ? '1' : '0'); } catch (e) {} });
   // Immer sichtbarer Knopf: alles neu laden, ohne die Seite neu zu laden
   $('refreshFab').addEventListener('click', async function(){
