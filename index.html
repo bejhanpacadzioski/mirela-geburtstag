@@ -7,14 +7,14 @@
 <title>Alles Gute, Mirela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&family=Caveat:wght@600&display=swap">
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=70">
 </head>
 <body>
 <div class="lock-screen" id="lockScreen" hidden>
   <form class="lock-card" id="lockForm" autocomplete="off">
     <p class="eyebrow">Nur für dich</p>
     <h1>Hey Mirela</h1>
-    <p class="lede" id="lockLede">Bevor es losgeht, musst du ein kleines Rätsel lösen.</p>
+    <p class="lede" id="lockLede">Gib deinen PIN ein, um deine Seite zu öffnen.</p>
     <div class="lock-steps" id="lockSteps" aria-hidden="true"></div>
     <p class="lock-step-label" id="lockStepLabel"></p>
     <p class="lock-task" id="lockTask"></p>
@@ -24,10 +24,10 @@
       <input id="photoInput" type="file" accept="image/*" hidden>
     </div>
     <label class="sr" for="pinInput">Deine Antwort</label>
-    <input id="pinInput" class="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" placeholder="Zahl" aria-describedby="pinMsg">
+    <input id="pinInput" class="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" placeholder="PIN" aria-describedby="pinMsg">
     <p class="pin-msg" id="pinMsg" role="status"></p>
     <div class="lock-actions" id="lockActions">
-      <button type="submit" id="pinGo">Prüfen</button>
+      <button type="submit" id="pinGo">Öffnen</button>
       <button type="button" class="ghost" id="hintBtn" hidden>Tipp anzeigen</button>
     </div>
     <p class="pin-hint" id="pinHint" hidden></p>
@@ -1276,6 +1276,7 @@
     var br = /Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : '';
     return br ? os + ', ' + br : os;
   })();
+  var lockSingle = true;
   var STEPS_KEY = 'mirela-steps', solved = [], stepInfo = null, trying = false;
   var PHOTO_KEY = 'mirela-photo', photoTask = null, photoDone = false, nextInfo = null;
   try { photoDone = localStorage.getItem(PHOTO_KEY) === '1'; } catch (e) {}
@@ -1284,7 +1285,11 @@
     var dots = '';
     for (var i = 1; i <= total; i++) dots += '<span class="'+(i < step ? 'done' : (i === step ? 'now' : ''))+'"></span>';
     $('lockSteps').innerHTML = total > 1 ? dots : '';
-    $('lockStepLabel').textContent = total > 1 ? 'Aufgabe ' + step + ' von ' + total : 'Deine Aufgabe';
+    $('lockStepLabel').textContent = total > 1 ? 'Aufgabe ' + step + ' von ' + total : 'Hinweis';
+    $('lockLede').textContent = total > 1 ? 'Bevor es losgeht, musst du ein kleines Rätsel lösen.' : 'Gib deinen PIN ein, um deine Seite zu öffnen.';
+    $('pinInput').placeholder = total > 1 ? 'Zahl' : 'PIN';
+    $('pinGo').textContent = total > 1 ? 'Prüfen' : 'Öffnen';
+    lockSingle = total <= 1;
   }
   function freshTask(){ var t = $('lockTask'); t.classList.remove('fresh'); void t.offsetWidth; t.classList.add('fresh'); }
   function renderPhoto(info){
@@ -1396,7 +1401,7 @@
     var d = res.data || {};
     if (d.offline) { showOffline(); return; }
     if (d.wrong) {
-      $('pinMsg').textContent = 'Das stimmt leider nicht. Versuch es nochmals.';
+      $('pinMsg').textContent = lockSingle ? 'Falscher PIN. Versuch es nochmals.' : 'Das stimmt leider nicht. Versuch es nochmals.';
       var card = $('lockForm'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       try { if (navigator.vibrate) navigator.vibrate([40, 40, 40]); } catch (err) {}
       $('pinInput').value = '';
