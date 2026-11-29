@@ -617,3 +617,4 @@ canvas.confetti.on{display:block}
 .lb-nav[hidden]{display:none}
 .lb-prev{left:10px}.lb-next{right:10px}
 @media (hover:none){.lb-nav{display:none}}
+.log-list small.log-ip{grid-column:2;font-size:12px;color:var(--muted)}

@@ -7,7 +7,7 @@
 <title>Steuerung · Mirelas Tag</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=63">
+<link rel="stylesheet" href="style.css?v=64">
 </head>
 <body>
 <main class="wrap">
@@ -890,6 +890,28 @@
     loadLockPhotos();
   });
   $('textsBox').addEventListener('toggle', function(){ if ($('textsBox').open) loadLockPhotos(); });
+  // Ungefährer Ort zur IP (Stadt/Region, ermittelt über ipapi.co, nur hier in der Steuerung)
+  var ipCache = {};
+  try { ipCache = JSON.parse(localStorage.getItem('ip-geo') || '{}'); } catch (e) {}
+  function ipLabel(ip, g){
+    if (!g || g.error) return 'IP ' + ip;
+    var place = [g.city, g.region, g.country_name].filter(Boolean).join(', ');
+    return '📍 ' + (place || 'Ort unbekannt') + (g.org ? ' · ' + g.org : '') + ' · IP ' + ip;
+  }
+  async function resolveIps(){
+    var els = Array.prototype.slice.call(document.querySelectorAll('.log-ip'));
+    var todo = {};
+    els.forEach(function(el){ var ip = el.dataset.ip; if (ipCache[ip]) el.textContent = ipLabel(ip, ipCache[ip]); else todo[ip] = true; });
+    for (var ip in todo) {
+      try {
+        var r = await fetch('https://ipapi.co/' + encodeURIComponent(ip) + '/json/');
+        if (!r.ok) continue;
+        var g = await r.json();
+        if (g && !g.error) { ipCache[ip] = { city: g.city, region: g.region, country_name: g.country_name, org: g.org }; try { localStorage.setItem('ip-geo', JSON.stringify(ipCache)); } catch (e) {} }
+      } catch (e) { continue; }
+      document.querySelectorAll('.log-ip[data-ip="'+ip.replace(/"/g, '')+'"]').forEach(function(el){ el.textContent = ipLabel(ip, ipCache[ip]); });
+    }
+  }
   async function loadLog(){
     var r = await sb.from('lock_events').select('*').order('at', { ascending: false }).limit(200);
     if (r.error) { $('logList').innerHTML = '<li class="opt">Konnte nicht geladen werden: '+esc(r.error.message)+'</li>'; return; }
@@ -907,8 +929,10 @@
       else if (e.kind === 'aufgedeckt') { txt = 'Freigerubbelt: ' + (e.detail || ''); cls = 'ok'; }
       else if (e.kind === 'drin') { txt = 'Rätsel komplett gelöst, Seite offen'; cls = 'ok strong'; }
       else txt = e.kind;
-      return '<li class="'+cls+'"><time>'+esc(t)+'</time><span>'+esc(txt)+'</span>'+(e.device ? '<small>'+esc(e.device)+'</small>' : '')+'</li>';
+      return '<li class="'+cls+'"><time>'+esc(t)+'</time><span>'+esc(txt)+'</span>'+(e.device ? '<small>'+esc(e.device)+'</small>' : '')+
+        (e.ip ? '<small class="log-ip" data-ip="'+esc(e.ip)+'">IP '+esc(e.ip)+'</small>' : '')+'</li>';
     }).join('');
+    resolveIps();
   }
   $('logBox').addEventListener('toggle', function(){ if ($('logBox').open) loadLog(); });
   $('logReload').addEventListener('click', loadLog);
