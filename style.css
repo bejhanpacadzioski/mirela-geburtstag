@@ -618,3 +618,10 @@ canvas.confetti.on{display:block}
 .lb-prev{left:10px}.lb-next{right:10px}
 @media (hover:none){.lb-nav{display:none}}
 .log-list small.log-ip{grid-column:2;font-size:12px;color:var(--muted)}
+/* Aktualisieren-Knopf in der Steuerung */
+.refresh-fab{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:500;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border:0;border-radius:99px;background:var(--lake);color:#fff;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}
+.refresh-fab[hidden]{display:none}
+.refresh-fab svg{width:20px;height:20px}
+.refresh-fab.spin svg{animation:fabspin .8s linear infinite}
+@keyframes fabspin{to{transform:rotate(360deg)}}
+@media (max-width:480px){.refresh-fab span{display:none}.refresh-fab{width:52px;height:52px;padding:0;justify-content:center}}

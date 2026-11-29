@@ -7,7 +7,7 @@
 <title>Steuerung · Mirelas Tag</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=65">
 </head>
 <body>
 <main class="wrap">
@@ -26,6 +26,7 @@
     <p id="loginMsg" class="msg" hidden></p>
   </form>
 
+  <button type="button" class="refresh-fab" id="refreshFab" hidden aria-label="Aktualisieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Aktualisieren</span></button>
   <section class="panel" id="panel" hidden>
     <section class="extra" id="onlineBox">
       <div class="extra-head"><h2>Seiten online / offline</h2></div>
@@ -935,6 +936,19 @@
     resolveIps();
   }
   $('logBox').addEventListener('toggle', function(){ if ($('logBox').open) loadLog(); });
+  // Immer sichtbarer Knopf: alles neu laden, ohne die Seite neu zu laden
+  $('refreshFab').addEventListener('click', async function(){
+    var b = this; if (b.classList.contains('spin')) return;
+    b.classList.add('spin');
+    try {
+      var jobs = [loadAll(), loadQuiz()];
+      if ($('logBox').open) jobs.push(loadLog());
+      if ($('textsBox').open) jobs.push(loadLockPhotos());
+      await Promise.all(jobs);
+      say($('msg'), 'Aktualisiert um ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + '.');
+    } catch (e) { say($('msg'), 'Aktualisieren hat nicht geklappt.', true); }
+    setTimeout(function(){ b.classList.remove('spin'); }, 400);
+  });
   $('logReload').addEventListener('click', loadLog);
   $('logClear').addEventListener('click', async function(){
     var b = $('logClear');
@@ -1241,6 +1255,7 @@
     if (key === shown) return; shown = key;
     $('login').hidden = !!session;
     $('panel').hidden = !session;
+    $('refreshFab').hidden = !session;
     if (session) { loadAll(); loadQuiz(); }
   }
   sb.auth.getSession().then(function(r){ show(r.data.session); });
