@@ -7,7 +7,7 @@
 <title>Steuerung · Mirelas Tag</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=66">
+<link rel="stylesheet" href="style.css?v=67">
 </head>
 <body>
 <main class="wrap">
@@ -120,20 +120,23 @@
       <div class="actions"><button type="button" class="ghost" id="logReload">Aktualisieren</button><button type="button" class="ghost" id="logClear">Liste leeren</button></div>
     </details>
 
+    <p id="msg" class="msg" hidden></p>
+    <details class="texts entries-box" id="entriesBox">
+    <summary>Programmpunkte <span class="opt" id="entriesCount"></span></summary>
     <div class="filterbar" role="group" aria-label="Anzeige">
       <span>Liste zeigt</span>
       <button type="button" class="pill" id="f-active" data-filter="active">Aktives Programm</button>
       <button type="button" class="pill" id="f-all" data-filter="all">Alle Einträge</button>
     </div>
 
-    <p id="msg" class="msg" hidden></p>
     <ul class="entries" id="rows"></ul>
     <div id="newWrap"></div>
     <div class="actions">
       <button id="addNew" type="button">Neuer Eintrag</button>
       <button class="ghost" id="hideAll" type="button">Alle wieder verbergen</button>
-      <button class="ghost" id="logout" type="button">Abmelden</button>
     </div>
+    </details>
+    <div class="actions"><button class="ghost" id="logout" type="button">Abmelden</button></div>
     <section class="extra" id="quizBox">
       <div class="extra-head"><h2>Fragen an Mirela</h2><span class="chip" id="quizChip">–</span></div>
       <p class="opt">Mirela beantwortet die Fragen frei oder wählt aus deinen Antworten. Es gibt kein richtig oder falsch. Ihre Antworten siehst du hier, und sie kann sie später noch ändern.</p>
@@ -468,6 +471,8 @@
     renderSwitch();
     renderExtras();
     var list = visible();
+    var nOpen = list.filter(function(it){ return it.revealed; }).length;
+    $('entriesCount').textContent = '· ' + nOpen + ' von ' + list.length + ' sichtbar';
     $('rows').innerHTML = list.map(function(it, i){
       var on = it.revealed, dis = busy ? ' disabled' : '', open = editing === it.id, active = isActive(it);
       var vchip = (it.program === 'beide' ? '' : '<span class="vchip v-'+it.program+'">'+VLABEL[it.program]+'</span>') +
@@ -941,6 +946,9 @@
     resolveIps();
   }
   $('logBox').addEventListener('toggle', function(){ if ($('logBox').open) loadLog(); });
+  // Programmpunkte als Ganzes zu-/aufklappen, Zustand merken
+  try { $('entriesBox').open = localStorage.getItem('admin-entries-open') === '1'; } catch (e) {}
+  $('entriesBox').addEventListener('toggle', function(){ try { localStorage.setItem('admin-entries-open', $('entriesBox').open ? '1' : '0'); } catch (e) {} });
   // Immer sichtbarer Knopf: alles neu laden, ohne die Seite neu zu laden
   $('refreshFab').addEventListener('click', async function(){
     var b = this; if (b.classList.contains('spin')) return;
