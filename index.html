@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Alles Gute, Mirela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=68">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&family=Caveat:wght@600&display=swap">
+<link rel="stylesheet" href="style.css?v=69">
 </head>
 <body>
 <div class="lock-screen" id="lockScreen" hidden>
@@ -249,12 +249,70 @@
       box.className = 'letter sealed';
       box.innerHTML = '<span class="seal-icon">'+ENVELOPE+'</span><div><h2>Ein Brief für dich</h2><p>Er öffnet sich am Abend.</p></div>';
       letterWasOpen = false;
+      box.dataset.sig = '';
       return;
     }
-    box.className = 'letter open' + (letterWasOpen === false ? ' fresh' : '');
-    box.innerHTML = (l.title ? '<h2>'+esc(l.title)+'</h2>' : '')+'<div class="letter-body">'+esc(l.body || '')+'</div><p class="letter-sign">Bejhan</p>';
     letterWasOpen = true;
+    letterData = l;
+    if (letterBusy) return;
+    var opened = false;
+    try { opened = localStorage.getItem(LETTER_KEY) === '1'; } catch (e) {}
+    var sig = (opened ? 'paper|' : 'env|') + (l.title || '') + '|' + (l.body || '');
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    if (!opened) renderEnvelope(box); else renderPaper(box, l, false);
   }
+
+  // ---------- Brief: Umschlag mit Siegel, dann Papier mit Zeilen ----------
+  var LETTER_KEY = 'mirela-letter-opened', letterBusy = false, letterData = null;
+  function renderEnvelope(box){
+    box.className = 'letter env-wrap';
+    box.innerHTML = '<div class="env" id="env">'+
+      '<div class="env-back"></div>'+
+      '<div class="env-paper"><span></span><span></span><span></span><span></span></div>'+
+      '<div class="env-front"></div><div class="env-flap"></div>'+
+      '<button type="button" class="env-seal" aria-label="Brief öffnen">M</button></div>'+
+      '<p class="env-hint">Ein Brief für dich. Tippe auf das Siegel.</p>';
+  }
+  function renderPaper(box, l, animate){
+    var lines = String(l.body || '').split('\n');
+    var i = 0;
+    var body = lines.map(function(t){
+      if (!t.trim()) return '<span class="ln gap"></span>';
+      return '<p class="ln" style="--d:'+(Math.min(i++, 40))+'">'+esc(t)+'</p>';
+    }).join('');
+    box.className = 'letter paper' + (animate ? ' unfold' : '');
+    box.innerHTML = (l.title ? '<h2>'+esc(l.title)+'</h2>' : '')+
+      '<div class="letter-lines">'+body+'</div>'+
+      '<p class="letter-hand" style="--d:'+(i + 1)+'">Bejhan</p>'+
+      '<button type="button" class="letter-again">Nochmals öffnen</button>';
+  }
+  $('letter').addEventListener('click', function(e){
+    var box = $('letter');
+    if (e.target.closest('.letter-again')) {
+      try { localStorage.removeItem(LETTER_KEY); } catch (err) {}
+      box.dataset.sig = ''; renderEnvelope(box);
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    var seal = e.target.closest('.env-seal');
+    if (!seal || letterBusy) return;
+    letterBusy = true;
+    var env = $('env');
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
+    env.classList.add('cracked');
+    setTimeout(function(){ env.classList.add('flap-open'); }, 380);
+    setTimeout(function(){ env.classList.add('paper-up'); }, 1000);
+    setTimeout(function(){
+      try { localStorage.setItem(LETTER_KEY, '1'); } catch (err) {}
+      var l = letterData || {};
+      box.dataset.sig = 'paper|' + (l.title || '') + '|' + (l.body || '');
+      renderPaper(box, l, true);
+      letterBusy = false;
+      var n = box.querySelectorAll('.ln:not(.gap)').length;
+      setTimeout(function(){ try { kittens(5); } catch (err) {} }, Math.min(n, 40) * 140 + 900);
+    }, 1750);
+  });
 
   async function renderAlbum(a){
     var box = $('album');
