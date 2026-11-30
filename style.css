@@ -657,3 +657,12 @@ canvas.confetti.on{display:block}
 @keyframes lineIn{from{opacity:0;transform:translateY(6px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.env-seal{animation:none}.letter.unfold,.letter.unfold .ln,.letter.unfold .letter-hand{animation:none;opacity:1}}
 .letter.env-wrap{overflow:visible}.env{margin-top:48px}
+/* Brief: Frist */
+.env-cd{margin:10px 0 0;font-size:15px;color:var(--muted)}
+.env-cd b{font-family:var(--display);font-weight:400;font-size:30px;color:var(--gold);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.env-rule{margin:8px auto 0;max-width:34ch;font-size:14px;line-height:1.5;color:var(--muted)}
+.env-err{margin:8px 0 0;color:var(--danger);font-size:14px}
+.env-err:empty{display:none}
+.env-closed .env{filter:grayscale(.85);opacity:.7}
+.env-seal-off{display:inline-flex;align-items:center;justify-content:center;animation:none!important;cursor:default;background:radial-gradient(circle at 35% 30%,#b9b2a8,#7d756b 72%)}
+.env-closed .env-hint b{color:var(--ink)}

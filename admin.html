@@ -7,7 +7,7 @@
 <title>Steuerung · Mirelas Tag</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="style.css?v=72">
 </head>
 <body>
 <main class="wrap">
@@ -168,6 +168,10 @@
         <div class="field"><label for="l-body">Dein Brief</label><textarea id="l-body" rows="8" placeholder="Liebe Mirela, …"></textarea></div>
         <div class="actions"><button type="submit" id="letterSave">Brief speichern</button><button type="button" id="letterToggle">Freischalten</button></div>
       </form>
+      <div class="field" style="margin-top:14px"><label for="l-deadline">Öffnen möglich bis <span class="opt">leer = ohne Frist. Ein ungeöffneter Brief bleibt danach für immer zu.</span></label>
+        <div class="reveal-row"><input id="l-deadline" type="datetime-local"><button type="button" class="ghost" id="letterDeadlineSave">Speichern</button></div></div>
+      <p class="opt" id="letterOpenState"></p>
+      <div class="actions"><button type="button" class="ghost" id="letterReseal" hidden>Als ungeöffnet markieren</button></div>
     </section>
 
     <section class="extra" id="albumBox">
@@ -451,6 +455,8 @@
     $('letterChip').classList.toggle('on', !!l.revealed);
     $('letterToggle').textContent = l.revealed ? 'Wieder verschliessen' : 'Freischalten';
     $('letterToggle').className = l.revealed ? 'ghost' : '';
+    $('letterOpenState').textContent = l.opened_at ? 'Mirela hat den Brief am ' + revealLabel(l.opened_at) + ' geöffnet.' : 'Mirela hat den Brief noch nicht geöffnet.';
+    $('letterReseal').hidden = !l.opened_at;
     if (document.activeElement !== $('a-title')) $('a-title').value = a.title || '';
     $('albumShown').checked = albumShown;
     $('hideLocked').checked = hideLocked;
@@ -541,6 +547,7 @@
     if (!r2.error && r2.data) {
       r2.data.forEach(function(s){
         if (s.key === 'variant') variant = s.value;
+        if (s.key === 'letter_deadline' && document.activeElement !== $('l-deadline')) $('l-deadline').value = toLocalInput(s.value);
         if (s.key === 'site_online' || s.key === 'ferien_online') siteOn[s.key] = s.value !== 'false';
         if (s.key === 'choice') choiceState.choice = s.value || null;
         if (s.key === 'choice_at') choiceState.choice_at = s.value || null;
@@ -937,6 +944,7 @@
       else if (e.kind === 'falsch') { txt = 'Aufgabe ' + e.step + ' falsch: ' + (e.detail || ''); cls = 'bad'; }
       else if (e.kind === 'antwort') { txt = 'Frage beantwortet: ' + (e.detail || ''); cls = 'ok'; }
       else if (e.kind === 'antwort-neu') { txt = 'Antwort geändert: ' + (e.detail || ''); cls = 'ok'; }
+      else if (e.kind === 'brief') { txt = 'Brief geöffnet'; cls = 'ok strong'; }
       else if (e.kind === 'aufgedeckt') { txt = 'Freigerubbelt: ' + (e.detail || ''); cls = 'ok'; }
       else if (e.kind === 'drin') { txt = 'Login erfolgreich'; cls = 'ok strong'; }
       else txt = e.kind;
@@ -1263,6 +1271,17 @@
         return {};
       });
     }
+  });
+
+  $('letterDeadlineSave').addEventListener('click', function(){
+    var v = $('l-deadline').value, iso = '';
+    if (v) { var d = new Date(v); if (isNaN(d)) { say($('msg'), 'Ungültiges Datum.', true); return; } iso = d.toISOString(); }
+    run([function(){ return sb.from('settings').update({ value: iso }).eq('key', 'letter_deadline'); }], iso ? 'Frist gespeichert: ' + revealLabel(iso) + '.' : 'Frist entfernt.');
+  });
+  $('letterReseal').addEventListener('click', function(){
+    var b = this;
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Wirklich?'; setTimeout(function(){ b.dataset.armed = ''; b.textContent = 'Als ungeöffnet markieren'; }, 3000); return; }
+    run([function(){ return sb.from('extras').update({ opened_at: null }).eq('key', 'letter'); }], 'Der Brief gilt wieder als ungeöffnet.');
   });
 
   function show(session){

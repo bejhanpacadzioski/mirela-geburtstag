@@ -7,7 +7,7 @@
 <title>Alles Gute, Mirela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&family=Caveat:wght@600&display=swap">
-<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="style.css?v=72">
 </head>
 <body>
 <div class="lock-screen" id="lockScreen" hidden>
@@ -254,25 +254,64 @@
     }
     letterWasOpen = true;
     letterData = l;
-    if (letterBusy) return;
-    var opened = false;
-    try { opened = localStorage.getItem(LETTER_KEY) === '1'; } catch (e) {}
-    var sig = (opened ? 'paper|' : 'env|') + (l.title || '') + '|' + (l.body || '');
+    if (l.deadline) letterDeadline = Date.parse(l.deadline);
+    if (l.now) letterSkew = Date.parse(l.now) - Date.now();
+    if (letterBusy || letterReplay) return;
+    var state = l.opened ? 'paper' : (letterExpired() ? 'closed' : 'env');
+    var sig = state + '|' + (l.title || '') + '|' + (l.body || '');
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
-    if (!opened) renderEnvelope(box); else renderPaper(box, l, false);
+    if (state === 'paper') renderPaper(box, l, false);
+    else if (state === 'closed') renderClosed(box);
+    else renderEnvelope(box);
   }
 
   // ---------- Brief: Umschlag mit Siegel, dann Papier mit Zeilen ----------
-  var LETTER_KEY = 'mirela-letter-opened', letterBusy = false, letterData = null;
-  function renderEnvelope(box){
+  var letterBusy = false, letterData = null, letterReplay = false, letterDeadline = null, letterSkew = 0, letterTimer = null;
+  function letterNow(){ return Date.now() + letterSkew; }
+  function letterExpired(){ return letterDeadline != null && letterNow() >= letterDeadline; }
+  function deadlineText(){
+    if (letterDeadline == null) return '';
+    var d = new Date(letterDeadline);
+    return d.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' +
+      d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  }
+  function cdText(ms){
+    var t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+    function p(n){ return String(n).padStart(2, '0'); }
+    return (h >= 24 ? Math.floor(h / 24) + ' T ' + p(h % 24) : p(h)) + ':' + p(m) + ':' + p(sec);
+  }
+  function renderEnvelope(box, replay){
     box.className = 'letter env-wrap';
+    var info = (!replay && letterDeadline != null)
+      ? '<p class="env-hint">Ein Brief für dich. Tippe auf das Siegel, um ihn zu öffnen.</p>'+
+        '<p class="env-cd"><span>Noch</span> <b id="envCd">'+cdText(letterDeadline - letterNow())+'</b></p>'+
+        '<p class="env-rule">Du kannst ihn bis '+esc(deadlineText())+' öffnen. Ist er danach noch verschlossen, bleibt er für immer zu.</p>'
+      : '<p class="env-hint">Ein Brief für dich. Tippe auf das Siegel.</p>';
     box.innerHTML = '<div class="env" id="env">'+
       '<div class="env-back"></div>'+
       '<div class="env-paper"><span></span><span></span><span></span><span></span></div>'+
       '<div class="env-front"></div><div class="env-flap"></div>'+
-      '<button type="button" class="env-seal" aria-label="Brief öffnen">M</button></div>'+
-      '<p class="env-hint">Ein Brief für dich. Tippe auf das Siegel.</p>';
+      '<button type="button" class="env-seal" aria-label="Brief öffnen">M</button></div>'+ info +
+      '<p class="env-err" id="envErr" role="status"></p>';
+    clearInterval(letterTimer);
+    if (!replay && letterDeadline != null) {
+      letterTimer = setInterval(function(){
+        var el = document.getElementById('envCd');
+        if (!el) { clearInterval(letterTimer); return; }
+        var left = letterDeadline - letterNow();
+        el.textContent = cdText(left);
+        if (left <= 0 && !letterBusy) { clearInterval(letterTimer); box.dataset.sig = 'closed||'; renderClosed(box); }
+      }, 1000);
+    }
+  }
+  function renderClosed(box){
+    clearInterval(letterTimer);
+    box.className = 'letter env-wrap env-closed';
+    box.innerHTML = '<div class="env env-locked"><div class="env-back"></div><div class="env-front"></div><div class="env-flap"></div>'+
+      '<span class="env-seal env-seal-off" aria-hidden="true">M</span></div>'+
+      '<p class="env-hint"><b>Dieser Brief bleibt für immer verschlossen.</b></p>'+
+      '<p class="env-rule">Er hätte bis '+esc(deadlineText())+' geöffnet werden können.</p>';
   }
   function renderPaper(box, l, animate){
     var lines = String(l.body || '').split('\n');
@@ -287,28 +326,39 @@
       '<p class="letter-hand" style="--d:'+(i + 1)+'">Bejhan</p>'+
       '<button type="button" class="letter-again">Nochmals öffnen</button>';
   }
-  $('letter').addEventListener('click', function(e){
+  $('letter').addEventListener('click', async function(e){
     var box = $('letter');
     if (e.target.closest('.letter-again')) {
-      try { localStorage.removeItem(LETTER_KEY); } catch (err) {}
-      box.dataset.sig = ''; renderEnvelope(box);
+      letterReplay = true; box.dataset.sig = ''; renderEnvelope(box, true);
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    var seal = e.target.closest('.env-seal');
+    var seal = e.target.closest('button.env-seal');
     if (!seal || letterBusy) return;
     letterBusy = true;
     var env = $('env');
+    if (!letterReplay) {
+      var res = await sb.rpc('letter_open', { p_pin: CODE, p_device: DEVICE });
+      var d = res && res.data;
+      if (res.error || !d || d.error) {
+        letterBusy = false;
+        if (d && d.error === 'pin') { lockAgain(); return; }
+        if (d && d.error === 'closed') { box.dataset.sig = 'closed||'; renderClosed(box); return; }
+        var er = document.getElementById('envErr'); if (er) er.textContent = 'Das hat nicht geklappt. Versuch es nochmals.';
+        return;
+      }
+      letterData = d;
+    }
+    clearInterval(letterTimer);
     try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
     env.classList.add('cracked');
     setTimeout(function(){ env.classList.add('flap-open'); }, 380);
     setTimeout(function(){ env.classList.add('paper-up'); }, 1000);
     setTimeout(function(){
-      try { localStorage.setItem(LETTER_KEY, '1'); } catch (err) {}
       var l = letterData || {};
       box.dataset.sig = 'paper|' + (l.title || '') + '|' + (l.body || '');
       renderPaper(box, l, true);
-      letterBusy = false;
+      letterBusy = false; letterReplay = false;
       var n = box.querySelectorAll('.ln:not(.gap)').length;
       setTimeout(function(){ try { kittens(5); } catch (err) {} }, Math.min(n, 40) * 140 + 900);
     }, 1750);
