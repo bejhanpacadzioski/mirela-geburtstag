@@ -107,11 +107,10 @@ button:disabled{opacity:.6;cursor:wait}
 .ic ul{margin:0 0 12px;padding-left:18px;font-size:14px}.ic li{margin:5px 0}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
 .foot a{color:var(--lake)}
-
 /* app additions */
 .topr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .edbtn{width:auto;font-size:13px;padding:5px 11px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
-body.edit .edbtn{background:var(--gold);border-color:var(--gold);color:#fff}
+body.edit .ebt{background:var(--gold);border-color:var(--gold);color:#fff}
 .ed{display:none}
 body.edit .ed{display:flex}
 .edrow{gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -160,6 +159,11 @@ body.edit .addbtn.ed{display:block}
 .hd dd{margin:0;color:var(--ink)}
 .hd .warn dd{color:var(--warn)}
 @media(max-width:360px){.hd div{grid-template-columns:1fr}.hd dt{font-size:12px}}
+
+.tbtns{display:flex;gap:6px}
+.edbtn{white-space:nowrap}
+.edbtn.rf{width:32px;height:30px;padding:0;display:grid;place-items:center}
+.edbtn .spin{width:12px;height:12px;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -292,7 +296,7 @@ function render() {
   app.innerHTML = `
 <header class="top">
   <div><p class="ey">Bejhan &amp; Mirela</p><h1>Ferien 2027</h1></div>
-  <div class="topr"><p class="sub">Ab Zürich · Direktflüge · Rückflug Samstag</p><button class="edbtn" data-act="edit">${EDIT ? "✓ Fertig" : "✏️ Bearbeiten"}</button></div>
+  <div class="topr"><p class="sub">Ab Zürich · Direktflüge · Rückflug Samstag</p><div class="tbtns"><button class="edbtn rf" data-act="refresh" aria-label="Aktualisieren" title="Aktualisieren">🔄</button><button class="edbtn ebt" data-act="edit">${EDIT ? "✓ Fertig" : "✏️ Bearbeiten"}</button></div></div>
 </header>
 <nav class="tabs" role="tablist">
   <button role="tab" data-tab="strand">🏝️<span>Strand</span></button>
@@ -443,6 +447,14 @@ async function onClick(e) {
   const a = b.dataset.act, id = b.dataset.id;
   if (["edit", "lock"].includes(a) || b.tagName === "BUTTON") e.preventDefault();
   if (a === "edit") { EDIT = !EDIT; document.body.classList.toggle("edit", EDIT); b.textContent = EDIT ? "✓ Fertig" : "✏️ Bearbeiten"; return; }
+  if (a === "refresh") {
+    b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    const y = scrollY;
+    try { await reload(); scrollTo(0, y); toast("✓ Aktualisiert"); }
+    catch (x) { if (x.status === 503) { toast("Die Seite ist gerade offline."); } else throw x; }
+    finally { const n = document.querySelector('[data-act="refresh"]'); if (n) { n.disabled = false; n.innerHTML = "🔄"; } }
+    return;
+  }
   if (a === "lock") { ss(KEY, null); location.reload(); return; }
   if (a === "rnew") return regionForm(null, b.dataset.cat);
   if (a === "redit") return regionForm(D.regions.find(r => r.id === id));
