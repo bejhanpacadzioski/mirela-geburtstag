@@ -162,7 +162,10 @@ body.edit .addbtn.ed{display:block}
 
 .tbtns{display:flex;gap:6px}
 .edbtn{white-space:nowrap}
-.edbtn.rf{width:32px;height:30px;padding:0;display:grid;place-items:center}
+.fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 18px rgba(10,15,30,.18)}
+.fab:active{transform:scale(.94)}
+.fab .spin{width:20px;height:20px}
+.wrap{padding-bottom:84px}
 .edbtn .spin{width:12px;height:12px;vertical-align:-2px}
 </style>
 </head>
@@ -294,9 +297,10 @@ function render() {
   const strand = regs.filter(r => r.category === "strand"), stadt = regs.filter(r => r.category === "stadt");
   const f = sg("ferien2027-f2") || "all";
   app.innerHTML = `
+<button class="fab" data-act="refresh" aria-label="Aktualisieren" title="Aktualisieren">🔄</button>
 <header class="top">
   <div><p class="ey">Bejhan &amp; Mirela</p><h1>Ferien 2027</h1></div>
-  <div class="topr"><p class="sub">Ab Zürich · Direktflüge · Rückflug Samstag</p><div class="tbtns"><button class="edbtn rf" data-act="refresh" aria-label="Aktualisieren" title="Aktualisieren">🔄</button><button class="edbtn ebt" data-act="edit">${EDIT ? "✓ Fertig" : "✏️ Bearbeiten"}</button></div></div>
+  <div class="topr"><p class="sub">Ab Zürich · Direktflüge · Rückflug Samstag</p><button class="edbtn ebt" data-act="edit">${EDIT ? "✓ Fertig" : "✏️ Bearbeiten"}</button></div>
 </header>
 <nav class="tabs" role="tablist">
   <button role="tab" data-tab="strand">🏝️<span>Strand</span></button>
