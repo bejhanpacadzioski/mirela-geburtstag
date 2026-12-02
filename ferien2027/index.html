@@ -145,6 +145,7 @@ body.edit .m-off,body:not(.edit) .m-on{display:none!important}
 .hp b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--ok)}
 .h.over .hp b{color:var(--warn)}
 .panel[data-panel=stadt] .hp b{color:var(--ink)}
+body.nobudget .hp b{color:var(--ink)}
 .hp small{font-size:13px;color:var(--muted)}
 .hfc{margin:6px 0 0}
 .fc{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--ok)}
@@ -294,6 +295,7 @@ chev:'<path d="m6 9 6 6 6-6"/>',
 clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
 users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
 drink:'<path d="M12 12 4.207 4.207A.707.707 0 0 1 4.707 3h14.586a.707.707 0 0 1 .5 1.207z"/><path d="M12 12v10"/><path d="M7 22h10"/>'
 };
 const ic = (n, c = "") => `<svg class="i${c ? " " + c : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -318,6 +320,8 @@ const dt = s => { if (!s) return ""; const d = new Date(s + "T12:00:00"); return
 const nights = t => t.date_from && t.date_to ? Math.round((Date.parse(t.date_to) - Date.parse(t.date_from)) / 864e5) : 0;
 const dshort = iso => { if (!iso) return ""; const d = new Date(iso); return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.`; };
 const budget = () => 2 * Number(D.settings.budget || 2000);
+/* Budget ein-/ausblenden: pro Gerät */
+const budgetOn = () => sg("ferien2027-budget-on") !== "0";
 const pp = (h, t) => h.total2 == null ? null : Number(h.total2) + 2 * Number(t.flight_pp || 0);
 const rnum = h => parseFloat(String(h.rating || "").replace(",", ".")) || 0;
 /* Sortierung */
@@ -389,7 +393,7 @@ function details(h, isBeach) {
 }
 function hotelRow(h, t, isBeach) {
   const p = pp(h, t);
-  const over = isBeach && p != null && p > budget();
+  const over = budgetOn() && isBeach && p != null && p > budget();
   const rat = h.rating ? `<span class="rt">${esc(h.rating)}</span>` : "";
   const stale = isStale(h), sd = stornoDate(h), sdays = sd ? daysTo(sd) : null;
   /* Storno: mit Frist (aus «Angebot»-Text) oder einfach «Gratis Storno» */
@@ -406,7 +410,7 @@ function hotelRow(h, t, isBeach) {
   const srcLine = h.total2 == null || !src ? "" : stale ? `<p class="hh stale">${ic("clock")}${src} · veraltet</p>` : `<p class="hh">${src}</p>`;
   /* Budgetbalken (nur Strand) */
   const B = budget();
-  const bar = isBeach && p != null ? `<div class="bb${over ? " over" : ""}"><span class="bbt"><i style="width:${Math.min(100, Math.round(p / B * 100))}%"></i></span><small>${over ? `CHF ${chf(p - B)} über Budget` : `CHF ${chf(B - p)} unter Budget`}</small></div>` : "";
+  const bar = budgetOn() && isBeach && p != null ? `<div class="bb${over ? " over" : ""}"><span class="bbt"><i style="width:${Math.min(100, Math.round(p / B * 100))}%"></i></span><small>${over ? `CHF ${chf(p - B)} über Budget` : `CHF ${chf(B - p)} unter Budget`}</small></div>` : "";
   const meta = [h.stars ? `<span class="st">${esc(h.stars)}</span>` : "", yearInfo(h) ? `<span class="yr">${yearInfo(h)}</span>` : ""].filter(Boolean).join('<span class="yr">·</span>');
   const fv = favOf(h), mine = !!me() && fv.includes(me()), match = isMatch(h);
   const liked = match ? `<span class="lk both">${ic("heart")}Ihr beide</span>` : fv.length ? `<span class="lk">${ic("heart")}${fv[0] === me() ? "Du" : PEOPLE[fv[0]] || ""}</span>` : "";
@@ -417,7 +421,7 @@ function hotelRow(h, t, isBeach) {
   ${storno ? `<p class="hfc">${storno}</p>` : ""}${bar}
   <div class="bdg">${badges(h)}</div>
   ${details(h, isBeach)}
-  ${/^Google/.test(h.src || "") && h.price_info ? `<p class="hh">Google-Treffer: ${esc(h.price_info)}</p>` : ""}
+  ${/^Google/.test(h.src || "") && h.price_info ? `<p class="hh">Google: ${esc(h.price_info)}</p>` : ""}
   <div class="hl"><button type="button" class="fvb${mine ? " on" : ""}" data-act="fav" data-id="${h.id}" aria-pressed="${mine}" aria-label="${mine ? "Aus meinen Favoriten entfernen" : "Zu meinen Favoriten"}">${ic("heart")}</button><a href="${esc(bkLink(h, t))}" target="_blank" rel="noopener">${ic("bed2")}Booking</a><a href="${esc(h.maps_url || "#")}" target="_blank" rel="noopener">${ic("pin")}Karte</a></div>
   <div class="ed edrow"><button data-act="hedit" data-id="${h.id}">${ic("pencil")}Bearbeiten</button><button data-act="hprice" data-id="${h.id}">${ic("search")}Preis suchen</button><button class="del" data-act="hdel" data-id="${h.id}">${ic("trash")}Löschen</button></div>
 </li>`;
@@ -427,7 +431,7 @@ function card(t, isBeach) {
   const hs = hotelsOf(t);
   const prices = hs.map(h => pp(h, t)).filter(x => x != null);
   const lo = prices.length ? Math.min(...prices) : null;
-  const cls = !isBeach ? "city" : lo == null ? "" : lo > budget() ? "warn" : "ok";
+  const cls = !isBeach || !budgetOn() ? "city" : lo == null ? "" : lo > budget() ? "warn" : "ok";
   const n = nights(t);
   const d1 = t.flight_out || t.date_from, d2 = t.flight_back || t.date_to;
   const dates = d1 ? `${dt(d1)} – ${dt(d2)}${n ? ` · ${n} Nächte` : ""}` : "Daten offen";
@@ -468,7 +472,7 @@ function favChips() {
   return `<button type="button" class="fchip" data-act="favf" data-v="mine" aria-pressed="${m === "mine"}">${ic("heart")}Meine</button><button type="button" class="fchip" data-act="favf" data-v="both" aria-pressed="${m === "both"}">${ic("heart")}Ihr beide</button>`;
 }
 function tools(cat) {
-  const label = cat === "strand" ? `<span class="legend"><span><i class="lg ok"></i>im Budget</span><span><i class="lg warn"></i>darüber</span></span>` : `<span class="legend"><span>Total für 2 = Hotel + Flug</span></span>`;
+  const label = cat === "strand" && budgetOn() ? `<span class="legend"><span><i class="lg ok"></i>im Budget</span><span><i class="lg warn"></i>darüber</span></span>` : `<span class="legend"><span>${cat === "strand" ? "Total für 2 inkl. Flug" : "Total für 2 = Hotel + Flug"}</span></span>`;
   return `<div class="tools">${label}<label class="sort">${ic("sort")}<select data-sort aria-label="Sortieren">${SORTS.map(([v, l]) => `<option value="${v}"${sortMode() === v ? " selected" : ""}>${l}</option>`).join("")}</select>${ic("chev")}</label></div>`;
 }
 /* Standard: nach Regionen gruppiert · sortiert: eine Liste über alle Regionen */
@@ -490,6 +494,7 @@ function render() {
   const f = sg("ferien2027-f2") || "all";
   const tab = (id, icon, label) => `<button role="tab" data-tab="${id}" aria-controls="p-${id}"><span class="ti">${ic(icon)}</span>${label}</button>`;
   const lt = new Date(lastLoad || Date.now());
+  document.body.classList.toggle("nobudget", !budgetOn());
   app.innerHTML = `
 <header class="top">
   <div><p class="ey">Bejhan &amp; Mirela</p><h1>Ferien 2027</h1><p class="sub">Ab Zürich · Direktflüge · Rückflug Samstag</p></div>
@@ -499,6 +504,7 @@ function render() {
       <button type="button" class="iconbtn" data-act="menu" aria-label="Menü" aria-haspopup="menu" aria-expanded="false">${ic("more")}</button>
       <div class="menu" id="menu" role="menu" hidden>
         <button type="button" role="menuitem" data-act="edit"><span class="m-off" style="display:contents">${ic("pencil")}Bearbeiten</span><span class="m-on" style="display:contents">${ic("check")}Bearbeiten beenden</span></button>
+        <button type="button" role="menuitem" data-act="budget">${ic("wallet")}<span>Budget <span class="pn">· ${budgetOn() ? `CHF ${chf(budget())}` : "ausgeblendet"}</span></span></button>
         <button type="button" role="menuitem" data-act="refresh">${ic("refresh")}Aktualisieren</button>
         <button type="button" role="menuitem" data-act="me">${ic("user")}<span>${me() ? `Ich bin <b>${PEOPLE[me()]}</b> <span class="pn">· wechseln</span>` : "Wer bin ich?"}</span></button>
         <button type="button" role="menuitem" data-act="lock">${ic("lock")}Sperren</button>
@@ -509,7 +515,7 @@ function render() {
 <section class="panel" id="p-strand" data-panel="strand">
   <div class="seg" role="group" aria-label="Filter">${favChips()}<span class="sep" aria-hidden="true"></span><button data-f="all">Alle</button>${strand.map(r => `<button data-f="${r.id}">${esc(r.name)}</button>`).join("")}</div>
   ${tools("strand")}
-  <p class="pnote">Preise total für 2 inkl. Flug · Budget CHF ${chf(budget())}</p>
+  ${budgetOn() ? `<p class="pnote">Preise total für 2 inkl. Flug · Budget CHF ${chf(budget())}</p>` : ""}
   ${listing(strand, "strand")}
 </section>
 <section class="panel" id="p-stadt" data-panel="stadt">
@@ -647,6 +653,23 @@ function hotelForm(h, tripId) {
 
 async function busy(btn, fn) { const t = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Suche…'; try { await fn(); } catch (e) { toast(ic("warn") + esc(e.message)); } finally { btn.disabled = false; btn.innerHTML = t; } }
 
+/* Budget: Betrag gemeinsam (Server), Anzeige pro Gerät */
+function budgetForm() {
+  openForm("Budget", [
+    { k: "total", l: "Budget total für 2 Personen (CHF, inkl. Flug)", type: "number", req: true, hint: "Gilt für euch beide." },
+    { k: "show", l: "Budget anzeigen (Farben, Balken, «im Budget»)", type: "check", hint: "Nur auf diesem Gerät." },
+  ], { total: budget(), show: budgetOn() }, async o => {
+    if (!(o.total >= 200)) throw new Error("Bitte ein Budget ab CHF 200 eingeben");
+    ss("ferien2027-budget-on", o.show ? "1" : "0");
+    if (Math.round(o.total) !== Math.round(budget())) {
+      const j = await api("save_budget", { budget: o.total / 2 });
+      D.settings.budget = j.budget;
+    }
+    render();
+    toast(ic("check") + (o.show ? `Budget CHF ${chf(budget())} für 2` : "Budget ausgeblendet"));
+  });
+}
+
 /* Wer bin ich? (einmal pro Gerät) */
 function pickMe(after) {
   const sh = document.getElementById("sheet"), cur = me();
@@ -701,6 +724,7 @@ async function onClick(e) {
     ss("ferien2027-fav", next); render(); return;
   }
   if (a === "me") return pickMe();
+  if (a === "budget") return budgetForm();
   if (a === "edit") { EDIT = !EDIT; document.body.classList.toggle("edit", EDIT); toast(EDIT ? ic("pencil") + "Bearbeiten aktiv" : ic("check") + "Bearbeiten beendet", 1800); return; }
   if (a === "refresh") {
     const y = scrollY;
