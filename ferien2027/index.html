@@ -9,166 +9,191 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F2F5F9;--card:#FFF;--ink:#17213A;--muted:#5B667D;--line:#D6DDE8;--lake:#24507E;--gold:#B5822A;--gold-soft:#F6EBD6;--ok:#2E7D4F;--ok-soft:#E3F2E8;--warn:#A4521B;--warn-soft:#FBE9DC}
-@media (prefers-color-scheme:dark){:root{--bg:#0F1524;--card:#18213A;--ink:#E8ECF4;--muted:#9AA5BC;--line:#2B3654;--lake:#7FA8D6;--gold:#D9A954;--gold-soft:#3A2F1A;--ok:#7CCB9A;--ok-soft:#18332A;--warn:#E8A070;--warn-soft:#3A2618}}
+/* Flaggen überall gleich (auch Windows): Twemoji-Grafiken (CC-BY 4.0, Twitter) via country-flag-emoji-polyfill (MIT), nur für Flaggen-Zeichen */
+@font-face{font-family:"Flags";src:url("flags.woff2") format("woff2");unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;font-display:swap}
+:root{--bg:#F2F5F9;--card:#FFF;--ink:#17213A;--muted:#55607A;--line:#D6DDE8;--lake:#24507E;--lake-soft:#E3ECF6;--gold:#8A5E16;--gold-soft:#F6EBD6;--ok:#2E7D4F;--ok-soft:#E3F2E8;--warn:#A4521B;--warn-soft:#FBE9DC;--safe-b:env(safe-area-inset-bottom,0px);--nav-h:66px}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1524;--card:#18213A;--ink:#E8ECF4;--muted:#9AA5BC;--line:#2B3654;--lake:#7FA8D6;--lake-soft:#22365A;--gold:#D9A954;--gold-soft:#3A2F1A;--ok:#7CCB9A;--ok-soft:#18332A;--warn:#E8A070;--warn-soft:#3A2618}}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.15;margin:0}
-.wrap{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Flags,Figtree,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Flags,Gloock,Georgia,serif;font-weight:400;line-height:1.15;margin:0}
+:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+.i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+button{font:inherit;font-size:16px;font-weight:600;border-radius:12px;padding:11px 16px;min-height:44px;cursor:pointer;border:1px solid var(--lake);background:var(--lake);color:var(--bg);width:100%}
+button:disabled{opacity:.6;cursor:wait}
+
 /* lock */
 #lock{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
-.lock-card{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:30px 22px;border-radius:16px;background:var(--card);border:1px solid var(--gold)}
+.lock-card{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:30px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(23,33,58,.08)}
 .lock-card h1{font-size:clamp(36px,10vw,46px)}
 .lock-card p{margin:0;color:var(--muted)}
-#pin{width:100%;font:inherit;font-size:28px;letter-spacing:.5em;text-align:center;padding:12px 0 12px .5em;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#pin{width:100%;font:inherit;font-size:28px;letter-spacing:.5em;text-align:center;padding:12px 0 12px .5em;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 #pin:focus{outline:2px solid var(--lake);outline-offset:1px}
-button{font:inherit;font-size:16px;font-weight:600;border-radius:10px;padding:11px 16px;cursor:pointer;border:1px solid var(--lake);background:var(--lake);color:var(--bg);width:100%}
-button:disabled{opacity:.6;cursor:wait}
 #err{color:var(--warn);min-height:1.5em;font-size:14px}
 .shake{animation:sh .35s}
 @keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-/* content */
-.wrap{max-width:720px;padding:14px 14px 56px}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:4px 2px 12px}
-.ey{margin:0;color:var(--gold);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
-.top h1{font-size:30px}
-.sub{margin:0;color:var(--muted);font-size:12px;text-align:right;max-width:150px;line-height:1.35}
-.tabs{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:4px;margin:0 -4px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(23,33,58,.07)}
-.tabs button{width:auto;background:transparent;color:var(--muted);border:0;border-radius:10px;padding:7px 2px;font-size:18px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px}
-.tabs button span{font-size:12px;font-weight:600}
-.tabs button[aria-selected=true]{background:var(--lake);color:var(--bg)}
+
+/* Kopf */
+.wrap{max-width:720px;margin:0 auto;padding:14px 16px calc(var(--nav-h) + var(--safe-b) + 32px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0 16px}
+.ey{margin:0 0 2px;color:var(--gold);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.top h1{font-size:32px}
+.sub{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
+.topr{display:flex;align-items:center;gap:8px;padding-top:2px}
+.iconbtn{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.iconbtn .i{width:22px;height:22px}
+.donebtn{display:none;width:auto;padding:0 16px;border-radius:999px;background:var(--gold);border-color:var(--gold);color:#fff;align-items:center;gap:6px;font-size:15px}
+body.edit .donebtn{display:inline-flex}
+.mw{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(10,15,30,.18)}
+.menu[hidden]{display:none}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:0 12px;background:transparent;border:0;border-radius:10px;color:var(--ink);font-weight:500;text-align:left}
+.menu button:hover,.menu button:active{background:var(--bg)}
+.menu .i{width:20px;height:20px;color:var(--muted)}
+body.edit .m-off,body:not(.edit) .m-on{display:none!important}
+
+/* Navigation unten */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + var(--safe-b));background:var(--card);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabs button{width:auto;min-height:54px;background:transparent;color:var(--muted);border:0;border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:600;line-height:1.1}
+.tabs .ti{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:999px;transition:background-color .2s}
+.tabs .i{width:22px;height:22px}
+.tabs button[aria-selected=true]{color:var(--lake)}
+.tabs button[aria-selected=true] .ti{background:var(--lake-soft)}
+@media(min-width:760px){.tabs{left:50%;right:auto;bottom:16px;width:520px;transform:translateX(-50%);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:0 8px 24px rgba(23,33,58,.12)}}
 .panel[hidden]{display:none}
-.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+
+/* Filter + Legende */
+.seg{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
-.seg button{width:auto;flex:0 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600}
+.seg button{width:auto;flex:0 0 auto;display:inline-flex;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 16px;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.legend{font-size:12px;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-.lg{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px}.lg:first-child{margin-left:0}
+.legend{font-size:13px;color:var(--muted);margin:0 0 4px;display:flex;flex-wrap:wrap;gap:2px 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lg{display:inline-block;width:9px;height:9px;border-radius:50%}
 .lg.ok{background:var(--ok)}.lg.warn{background:var(--warn)}
+
+/* Regionen + Reisen */
 .grp{margin-bottom:14px}
 .grp[hidden]{display:none}
-.grp h2{font-family:Figtree,sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 2px 6px}
-.grp h2 small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--gold);margin-left:4px;font-size:13px}
-.d{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:6px 0;scroll-margin-top:86px;overflow:hidden}
+.grp h2{font-family:Flags,Figtree,sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 2px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:nowrap}
+.grp h2 small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--gold);margin-left:2px;font-size:13px}
+.d{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:8px 0;scroll-margin-top:12px;overflow:hidden}
 .d[open]{border-color:var(--lake);box-shadow:0 6px 20px rgba(23,33,58,.08)}
-.d summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:11px 12px}
+.d summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:14px}
 .d summary::-webkit-details-marker{display:none}
-.df{font-size:24px;line-height:1}
+.df{font-size:26px;line-height:1}
 .dm{min-width:0}
-.dm b{display:block;font-size:16px;font-weight:700}
-.dm small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}.dm small.dt{color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-.rc{font-size:11px;font-weight:700;color:var(--gold);background:var(--gold-soft);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
-.dp{text-align:right;line-height:1.1;display:flex;flex-direction:column;align-items:flex-end}
-.dp b{font-size:18px;font-variant-numeric:tabular-nums}
-.dp small{font-size:11px;color:var(--muted)}
+.dm b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:17px;font-weight:700}
+.dm small{display:block;color:var(--muted);font-size:13.5px;line-height:1.4}
+.dm small.dt{color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rc{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--gold);background:var(--gold-soft);border-radius:999px;padding:1px 8px 1px 6px}
+.rc .i{width:13px;height:13px;fill:currentColor}
+.dp{text-align:right;line-height:1.15;display:flex;flex-direction:column;align-items:flex-end}
+.dp b{font-size:19px;font-variant-numeric:tabular-nums}
+.dp small{font-size:13px;color:var(--muted)}
 .dp.ok b{color:var(--ok)}.dp.warn b{color:var(--warn)}.dp.city b{color:var(--ink)}
-.d summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);grid-column:3;justify-self:end;display:none}
-.db{padding:0 12px 12px;border-top:1px solid var(--line)}
-.fl{display:flex;gap:8px;font-size:13.5px;margin-top:10px;background:var(--bg);border-radius:10px;padding:8px 10px;line-height:1.4}
-.fl span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.db{padding:0 14px 14px;border-top:1px solid var(--line)}
+.fl{display:flex;gap:10px;font-size:14px;margin-top:12px;background:var(--bg);border-radius:12px;padding:10px 12px;line-height:1.45}
+.fl>.i{width:20px;height:20px;color:var(--lake);margin-top:1px}
+.fl span{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
 .fl a{color:var(--lake);font-weight:600}
-.fx{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.fx{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
 .fx b{color:var(--ink);font-weight:600;margin-right:4px}
-.hs{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
-.h{border:1px solid var(--line);border-radius:12px;padding:10px 11px}
-.h1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.hnm{font-weight:700;font-size:15px;line-height:1.3}
-.hp{text-align:right;white-space:nowrap;line-height:1.1}
-.hp b{font-size:16px;font-variant-numeric:tabular-nums;color:var(--ok)}
+
+/* Hotels */
+.hs{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:10px}
+.h{border:1px solid var(--line);border-radius:14px;padding:12px}
+.h1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hnm{font-weight:700;font-size:16px;line-height:1.3}
+.hp{text-align:right;white-space:nowrap;line-height:1.15;display:flex;flex-direction:column;align-items:flex-end}
+.hp b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--ok)}
 .h.over .hp b{color:var(--warn)}
 .panel[data-panel=stadt] .hp b{color:var(--ink)}
-.hp small{display:block;font-size:10.5px;color:var(--muted)}
-.h2{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
-.rt{background:var(--lake);color:var(--bg);font-weight:700;font-size:12px;border-radius:6px 6px 6px 0;padding:1px 6px}
-.st{font-size:12px;color:var(--gold);font-weight:700}
-.b{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px}
-.b.ai{background:var(--ok-soft);color:var(--ok)}.b.bf{background:var(--gold-soft);color:var(--gold)}
-.hh{font-size:11.5px;color:var(--muted);margin-left:auto}
-.hn2{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
-.hf{margin:6px 0 0;font-size:12.5px;line-height:1.4;background:var(--bg);border-radius:8px;padding:6px 8px;color:var(--muted)}
-.hl{display:flex;gap:6px;margin-top:8px}
-.hl a{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--lake);text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:5px 0}
+.hp small{font-size:13px;color:var(--muted)}
+.fc{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:13px;font-weight:600;color:var(--ok)}
+.fc .i{width:15px;height:15px}
+.h2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px;font-size:13.5px}
+.rt{background:var(--lake);color:var(--bg);font-weight:700;font-size:13px;border-radius:6px 6px 6px 0;padding:1px 7px}
+.st{color:var(--gold);font-weight:700}
+.yr{color:var(--muted);font-weight:500}
+.hh{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.bdg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bdg:empty{display:none}
+.b{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px 3px 8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.b .i{width:15px;height:15px;color:var(--muted)}
+.hn2{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.45}
+.hf{display:flex;gap:6px;margin:8px 0 0;font-size:13.5px;line-height:1.45;background:var(--bg);border-radius:10px;padding:8px 10px;color:var(--muted)}
+.hd{margin:10px 0 0;display:grid;gap:5px;font-size:14px;line-height:1.4}
+.hd div{display:grid;grid-template-columns:118px 1fr;gap:8px}
+.hd dt{display:flex;align-items:flex-start;gap:6px;color:var(--muted);font-weight:600;white-space:nowrap}
+.hd dt .i{width:16px;height:16px;margin-top:2px}
+.hd dd{margin:0;color:var(--ink)}
+.hd .warn dt,.hd .warn dd{color:var(--warn)}
+@media(max-width:360px){.hd div{grid-template-columns:1fr;gap:0}.hd dt{font-size:13px}}
+.hl{display:flex;gap:8px;margin-top:12px}
+.hl a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:14.5px;font-weight:600;color:var(--lake);text-decoration:none;border:1px solid var(--line);border-radius:12px}
+.hl a .i{width:18px;height:18px}
 .hl a:active{background:var(--bg)}
-.tn{margin:10px 2px 0;font-size:13px;color:var(--muted)}
-.hint{font-size:13px;color:var(--muted);margin:0 2px 10px}
-.pgrp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
-.pgrp h3{font-family:Figtree,sans-serif;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;margin:2px 0 6px}
-.pgrp h3 span{font-size:11px;color:var(--gold);background:var(--gold-soft);border-radius:999px;padding:2px 8px}
-.po{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.tn{display:flex;gap:8px;margin:12px 2px 0;font-size:14px;color:var(--muted)}
+.tn .i{width:18px;height:18px;color:var(--gold);margin-top:1px}
+.hint{display:flex;gap:8px;font-size:14px;color:var(--muted);margin:0 2px 10px}
+
+/* Ferien- & Infos-Tab (Inhalt aus den Einstellungen) */
+.pgrp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.pgrp h3{font-family:Flags,Figtree,sans-serif;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;margin:2px 0 6px}
+.pgrp h3 span{font-size:12.5px;color:var(--gold);background:var(--gold-soft);border-radius:999px;padding:2px 9px}
+.po{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .po-l b{display:block;font-size:15px}
 .po-l span{display:block;font-size:14px;font-variant-numeric:tabular-nums}
-.po-l small{display:block;font-size:12px;color:var(--muted)}
+.po-l small{display:block;font-size:13px;color:var(--muted)}
 .po-r{text-align:right;line-height:1.15;white-space:nowrap}
-.po-r b{font-size:20px}.po-r span{font-size:11px;color:var(--muted);margin-left:3px}
-.po-r em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
-.ic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:10px}
-.ic summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none}
+.po-r b{font-size:20px}.po-r span{font-size:13px;color:var(--muted);margin-left:3px}
+.po-r em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+.ic{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:10px}
+.ic summary{cursor:pointer;font-weight:700;padding:13px 0;min-height:44px;list-style:none}
 .ic summary::-webkit-details-marker{display:none}
 .ic ul{margin:0 0 12px;padding-left:18px;font-size:14px}.ic li{margin:5px 0}
-.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
-.foot a{color:var(--lake)}
-/* app additions */
-.topr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.edbtn{width:auto;font-size:13px;padding:5px 11px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
-body.edit .ebt{background:var(--gold);border-color:var(--gold);color:#fff}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
+
+/* Bearbeiten-Modus */
 .ed{display:none}
 body.edit .ed{display:flex}
-.edrow{gap:6px;flex-wrap:wrap;margin-top:8px}
-.edrow button,.addbtn{width:auto;font-size:13px;font-weight:600;padding:5px 10px;border-radius:9px;background:var(--bg);color:var(--lake);border:1px dashed var(--lake)}
+.edrow{gap:8px;flex-wrap:wrap;margin-top:10px}
+.edrow button{display:inline-flex}
+.edrow button,.addbtn{width:auto;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:14px;font-weight:600;padding:0 12px;border-radius:10px;background:var(--bg);color:var(--lake);border:1px dashed var(--lake)}
+.edrow .i,.addbtn .i{width:16px;height:16px}
 .edrow button.del{color:var(--warn);border-color:var(--warn)}
-.addbtn{width:100%;margin:6px 0;padding:9px;border-radius:12px}
-body.edit .addbtn.ed{display:block}
-.grp h2{display:flex;align-items:center;gap:6px}
-.grp h2 .ed{margin-left:auto;gap:4px}
-.grp h2 .ed button{width:auto;font-size:12px;padding:2px 8px;border-radius:8px;background:var(--card);color:var(--lake);border:1px solid var(--line);text-transform:none;letter-spacing:0}
+.addbtn{width:100%;margin:8px 0;min-height:48px;border-radius:14px}
+body.edit .addbtn.ed{display:flex}
+.grp h2 .ed{margin-left:auto;gap:6px}
+.grp h2 .ed button{width:auto;display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:13px;padding:0 10px;border-radius:9px;background:var(--card);color:var(--lake);border:1px solid var(--line);text-transform:none;letter-spacing:0}
+.grp h2 .ed .i{width:15px;height:15px}
 .grp h2 .ed button.del{color:var(--warn)}
-.pend{color:var(--muted)!important;font-size:13px!important}
-.chk{font-size:11px;color:var(--muted);display:block;margin-top:3px}
-.empty{color:var(--muted);font-size:13px;margin:8px 2px}
-/* sheet */
+.pend{color:var(--muted)!important;font-size:14px!important}
+.chk{font-size:13px;color:var(--muted);display:block;margin-top:3px}
+.empty{color:var(--muted);font-size:14px;margin:8px 2px}
+
+/* Formular-Sheet */
 #sheet{position:fixed;inset:0;z-index:50;background:rgba(10,15,30,.45);display:flex;align-items:flex-end;justify-content:center}
 #sheet[hidden]{display:none}
-.sh{background:var(--card);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-@media(min-width:600px){#sheet{align-items:center}.sh{border-radius:18px}}
-.sh h3{font-family:Figtree,sans-serif;font-weight:700;font-size:18px;margin:0 0 10px}
-.sh label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:9px 0 3px}
-.sh input,.sh select,.sh textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.sh textarea{min-height:64px;resize:vertical}
+.sh{background:var(--card);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + var(--safe-b))}
+@media(min-width:600px){#sheet{align-items:center}.sh{border-radius:20px}}
+.sh h3{font-family:Figtree,sans-serif;font-weight:700;font-size:19px;margin:0 0 10px}
+.sh label{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.sh input,.sh select,.sh textarea{width:100%;min-height:44px;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.sh textarea{min-height:72px;resize:vertical}
 .sh .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sh .cb{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:500;margin-top:12px}
-.sh .cb input{width:20px;height:20px}
-.sh .hintx{font-size:12px;color:var(--muted);margin:4px 0 0}
-.sh details{margin-top:10px}.sh details summary{font-size:13px;color:var(--lake);cursor:pointer}
-.shb{display:flex;gap:8px;margin-top:16px}
+.sh .cb{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);font-weight:500;margin-top:12px;min-height:44px}
+.sh .cb input{width:22px;height:22px;min-height:0}
+.sh .hintx{font-size:13px;color:var(--muted);margin:4px 0 0}
+.sh details{margin-top:12px}.sh details summary{font-size:14px;color:var(--lake);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.shb{display:flex;gap:8px;margin-top:18px}
 .shb button.sec{background:var(--bg);color:var(--ink);border-color:var(--line)}
-#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 14px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14.5px;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #toast[hidden]{display:none}
+#toast .i{width:18px;height:18px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-2px}
 @keyframes rot{to{transform:rotate(360deg)}}
-
-.bdg{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.bdg:empty{display:none}
-.b.nw{background:#e8eefc;color:#2b4fb3}
-.b.ad{background:#fbe9f2;color:#a2336b}
-.b.sea{background:#e3f5ec;color:#1f7a4c}
-.b.wav{background:#fdf0e1;color:#a65b0f}
-.b.fc{background:#eef6e6;color:#4a7a1f}
-.hd{margin:8px 0 0;display:grid;gap:3px;font-size:13px;line-height:1.35}
-.hd div{display:grid;grid-template-columns:104px 1fr;gap:6px}
-.hd dt{color:var(--muted);font-weight:600;white-space:nowrap}
-.hd dd{margin:0;color:var(--ink)}
-.hd .warn dd{color:var(--warn)}
-@media(max-width:360px){.hd div{grid-template-columns:1fr}.hd dt{font-size:12px}}
-
-.tbtns{display:flex;gap:6px}
-.edbtn{white-space:nowrap}
-.refresh-fab{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;width:auto;min-height:48px;padding:0 18px 0 14px;border:0;border-radius:99px;background:var(--lake);color:#fff;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}
-.refresh-fab svg{width:20px;height:20px}
-.refresh-fab.spin svg{animation:fabspin .8s linear infinite}
-@keyframes fabspin{to{transform:rotate(360deg)}}
-@media (max-width:480px){.refresh-fab span{display:none}.refresh-fab{width:52px;height:52px;padding:0;justify-content:center}}
-.wrap{padding-bottom:84px}
-.edbtn .spin{width:12px;height:12px;vertical-align:-2px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -185,11 +210,44 @@ body.edit .addbtn.ed{display:block}
 <div id="sheet" hidden></div>
 <div id="toast" hidden></div>
 <script>
+/* Icons: Lucide (ISC) */
+const IC = {
+palm:'<path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35"/><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/>',
+city:'<path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>',
+cal:'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+refresh:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+bed2:'<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>',
+pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/>',
+hotel:'<path d="M10 22v-6.57"/><path d="M12 11h.01"/><path d="M12 7h.01"/><path d="M14 15.43V22"/><path d="M15 16a5 5 0 0 0-6 0"/><path d="M16 11h.01"/><path d="M16 7h.01"/><path d="M8 11h.01"/><path d="M8 7h.01"/><rect x="4" y="2" width="16" height="20" rx="2"/>',
+bed:'<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+waves:'<path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/>',
+food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/>',
+spark:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+card:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><path d="M6 14h2"/>',
+coffee:'<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+heart:'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+hammer:'<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+search:'<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+ok:'<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+drink:'<path d="M12 12 4.207 4.207A.707.707 0 0 1 4.707 3h14.586a.707.707 0 0 1 .5 1.207z"/><path d="M12 12v10"/><path d="M7 22h10"/>'
+};
+const ic = (n, c = "") => `<svg class="i${c ? " " + c : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const API = "https://cialuwwynrruydkcrkbe.supabase.co/functions/v1/ferien";
 const KEY = "ferien2027-pin";
 const ss = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (_) {} };
 const sg = k => { try { return localStorage.getItem(k) || sessionStorage.getItem(k) } catch (_) { return null } };
-let PIN = null, D = null, EDIT = false;
+let PIN = null, D = null, EDIT = false, lastLoad = 0;
 
 async function api(action, body = {}) {
   const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", "x-pin": PIN }, body: JSON.stringify({ action, ...body }) });
@@ -218,40 +276,46 @@ function bkLink(h, t) {
 function toast(m, ms = 3200) { const t = document.getElementById("toast"); t.innerHTML = m; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => t.hidden = true, ms); }
 
 /* render */
-const SEA = { ruhig: ["sea", "🌊 Ruhiges Meer"], leicht: ["wav", "〰️ Leichte Wellen"], wellen: ["wav", "〰️ Wellen"] };
+const SEA = { ruhig: "Ruhiges Meer", leicht: "Leichte Wellen", wellen: "Wellen" };
+/* max. 3 neutrale Chips: Verpflegung, Adults only, Meer */
 function badges(h) {
   const out = [];
   const ml = h.meal || "", ai = /inclusive/i.test(ml);
-  if (ml) out.push(`<span class="b ${ai ? "ai" : "bf"}">${ai ? "🍹" : "🍳"} ${esc(ml)}</span>`);
-  const yo = Number(h.year_open) || 0, yr = Number(h.year_reno) || 0;
-  if (yo >= 2021 && yo >= yr) out.push(`<span class="b nw">🆕 Neu ${yo}</span>`);
-  else if (yr >= 2021) out.push(`<span class="b nw">🔨 Renoviert ${yr}</span>`);
-  if (h.adults_only) out.push(`<span class="b ad">💑 Adults only</span>`);
-  if (SEA[h.sea]) out.push(`<span class="b ${SEA[h.sea][0]}">${SEA[h.sea][1]}</span>`);
-  if (h.free_cancel) out.push(`<span class="b fc">✅ Gratis Storno</span>`);
+  if (ml) out.push(`<span class="b">${ic(ai ? "drink" : /frühstück/i.test(ml) ? "coffee" : "food")}${esc(ml)}</span>`);
+  if (h.adults_only) out.push(`<span class="b">${ic("heart")}Adults only</span>`);
+  if (SEA[h.sea]) out.push(`<span class="b">${ic("waves")}${SEA[h.sea]}</span>`);
   return out.join("");
 }
+function yearInfo(h) {
+  const yo = Number(h.year_open) || 0, yr = Number(h.year_reno) || 0;
+  if (yo >= 2021 && yo >= yr) return `Neu ${yo}`;
+  if (yr >= 2021) return `Renoviert ${yr}`;
+  return "";
+}
 function details(h, isBeach) {
-  const rows = [["🏨", "Zustand", h.d_state], ["🛏️", "Zimmer", h.d_room], [isBeach ? "🏖️" : "📍", isBeach ? "Strand" : "Lage", h.d_loc],
-    ["🍽️", "Essen", h.d_food], ["✨", "Besonderes", h.d_extra], ["⚠️", "Achtung", h.d_warn], ["💳", "Angebot", h.d_offer]].filter(r => r[2]);
-  if (!rows.length) return (h.note ? `<p class="hn2">${esc(h.note)}</p>` : "") + (h.food ? `<p class="hf">🍽️ ${esc(h.food)}</p>` : "");
-  return `<dl class="hd">${rows.map(([i, l, v]) => `<div class="${l === "Achtung" ? "warn" : ""}"><dt>${i} ${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  const rows = [["hotel", "Zustand", h.d_state], ["bed", "Zimmer", h.d_room], [isBeach ? "waves" : "pin", isBeach ? "Strand" : "Lage", h.d_loc],
+    ["food", "Essen", h.d_food], ["spark", "Besonderes", h.d_extra], ["warn", "Achtung", h.d_warn], ["card", "Angebot", h.d_offer]].filter(r => r[2]);
+  if (!rows.length) return (h.note ? `<p class="hn2">${esc(h.note)}</p>` : "") + (h.food ? `<p class="hf">${ic("food")}<span>${esc(h.food)}</span></p>` : "");
+  return `<dl class="hd">${rows.map(([i, l, v]) => `<div class="${l === "Achtung" ? "warn" : ""}"><dt>${ic(i)}${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 }
 function hotelRow(h, t, isBeach) {
   const p = pp(h, t);
   const over = isBeach && p != null && p > budget();
   const rat = h.rating ? `<span class="rt">${esc(h.rating)}</span>` : "";
-  const price = p == null ? `<b class="pend">Preis offen</b>` : `<b>${chf(p)}</b><small>total für 2</small>`;
+  const price = (p == null ? `<b class="pend">Preis offen</b>` : `<b>${chf(p)}</b><small>total für 2</small>`) +
+    (h.free_cancel ? `<span class="fc">${ic("ok")}Gratis Storno</span>` : "");
   const info = h.total2 == null ? (h.price_info ? esc(h.price_info) : "") :
-    `Hotel ${chf(h.total2)}${h.d_offer ? "" : " · " + esc(h.src || "")}${h.price_checked_at ? " · " + dshort(h.price_checked_at) : ""}`;
+    `Hotel ${chf(h.total2)}${h.d_offer || !h.src ? "" : " · " + esc(h.src)}${h.price_checked_at ? " · " + dshort(h.price_checked_at) : ""}`;
+  const meta = [h.stars ? `<span class="st">${esc(h.stars)}</span>` : "", yearInfo(h) ? `<span class="yr">${yearInfo(h)}</span>` : ""].filter(Boolean).join('<span class="yr">·</span>');
   return `<li class="h${over ? " over" : ""}" data-h="${h.id}">
   <div class="h1"><span class="hnm">${esc(h.name)}</span><span class="hp">${price}</span></div>
-  <div class="h2">${rat}<span class="st">${esc(h.stars || "")}</span><span class="hh">${info}</span></div>
+  ${rat || meta ? `<div class="h2">${rat}${meta}</div>` : ""}
+  ${info ? `<p class="hh">${info}</p>` : ""}
   <div class="bdg">${badges(h)}</div>
   ${details(h, isBeach)}
-  ${/^Google/.test(h.src || "") && h.price_info ? `<p class="hn2" style="font-size:11.5px">Google-Treffer: ${esc(h.price_info)}</p>` : ""}
-  <div class="hl"><a href="${esc(bkLink(h, t))}" target="_blank" rel="noopener">🛏️ Booking</a><a href="${esc(h.maps_url || "#")}" target="_blank" rel="noopener">📍 Karte</a></div>
-  <div class="ed edrow"><button data-act="hedit" data-id="${h.id}">✏️ Bearbeiten</button><button data-act="hprice" data-id="${h.id}">🔄 Preis suchen</button><button class="del" data-act="hdel" data-id="${h.id}">🗑️ Löschen</button></div>
+  ${/^Google/.test(h.src || "") && h.price_info ? `<p class="hh">Google-Treffer: ${esc(h.price_info)}</p>` : ""}
+  <div class="hl"><a href="${esc(bkLink(h, t))}" target="_blank" rel="noopener">${ic("bed2")}Booking</a><a href="${esc(h.maps_url || "#")}" target="_blank" rel="noopener">${ic("pin")}Karte</a></div>
+  <div class="ed edrow"><button data-act="hedit" data-id="${h.id}">${ic("pencil")}Bearbeiten</button><button data-act="hprice" data-id="${h.id}">${ic("search")}Preis suchen</button><button class="del" data-act="hdel" data-id="${h.id}">${ic("trash")}Löschen</button></div>
 </li>`;
 }
 
@@ -268,17 +332,17 @@ function card(t, isBeach) {
   const fa = t.flight_auto ? `<span>${esc(t.flight_auto)}${t.flight_url ? ` · <a href="${esc(t.flight_url)}" target="_blank" rel="noopener">ansehen</a>` : ""}</span>` : "";
   return `<details class="d" id="t-${t.id}" data-t="${t.id}">
 <summary>
-  <span class="df">${esc(t.flag || "📍")}</span>
-  <span class="dm"><b>${esc(t.title)}${t.reco ? '<span class="rc">★ Tipp</span>' : ""}</b><small>${esc(t.subtitle || "")}</small><small class="dt">${dates}</small></span>
+  <span class="df">${t.flag ? esc(t.flag) : ic("pin")}</span>
+  <span class="dm"><b>${esc(t.title)}${t.reco ? `<span class="rc">${ic("star")}Tipp</span>` : ""}</b><small>${esc(t.subtitle || "")}</small><small class="dt">${dates}</small></span>
   <span class="dp ${cls}">${lo == null ? '<small>Preis</small><b class="pend">offen</b>' : `<small>ab CHF</small><b>${chf(lo)}</b><small>für 2</small>`}</span>
 </summary>
 <div class="db">
-  <div class="fl">✈️ <div>${t.flight_info || ""}${fa}<span>${fp}</span></div></div>
+  <div class="fl">${ic("plane")}<div>${t.flight_info || ""}${fa}<span>${fp}</span></div></div>
   ${extras ? `<ul class="fx">${extras}</ul>` : ""}
-  <div class="ed edrow"><button data-act="tedit" data-id="${t.id}">✏️ Reise bearbeiten</button><button data-act="fprice" data-id="${t.id}">✈️ Flugpreis suchen</button><button class="del" data-act="tdel" data-id="${t.id}">🗑️ Reise löschen</button></div>
+  <div class="ed edrow"><button data-act="tedit" data-id="${t.id}">${ic("pencil")}Reise bearbeiten</button><button data-act="fprice" data-id="${t.id}">${ic("plane")}Flugpreis suchen</button><button class="del" data-act="tdel" data-id="${t.id}">${ic("trash")}Reise löschen</button></div>
   <ul class="hs">${hs.map(h => hotelRow(h, t, isBeach)).join("") || '<li class="empty">Noch keine Hotels</li>'}</ul>
-  <button class="addbtn ed" data-act="hnew" data-id="${t.id}">＋ Hotel hinzufügen</button>
-  ${t.note ? `<p class="tn">💡 ${esc(t.note)}</p>` : ""}
+  <button class="addbtn ed" data-act="hnew" data-id="${t.id}">${ic("plus")}Hotel hinzufügen</button>
+  ${t.note ? `<p class="tn">${ic("bulb")}<span>${esc(t.note)}</span></p>` : ""}
 </div>
 </details>`;
 }
@@ -287,9 +351,9 @@ function group(r) {
   const isBeach = r.category === "strand";
   const ts = D.trips.filter(t => t.region_id === r.id).sort((a, b) => a.sort - b.sort);
   return `<div class="grp" data-region="${r.id}"><h2>${esc(r.name)} <small>${esc(r.sub || "")}</small>
-  <span class="ed"><button data-act="redit" data-id="${r.id}">✏️ Bearbeiten</button><button class="del" data-act="rdel" data-id="${r.id}">🗑️ Löschen</button></span></h2>
+  <span class="ed"><button data-act="redit" data-id="${r.id}">${ic("pencil")}Bearbeiten</button><button class="del" data-act="rdel" data-id="${r.id}">${ic("trash")}Löschen</button></span></h2>
   ${ts.map(t => card(t, isBeach)).join("") || '<p class="empty">Noch keine Reisen</p>'}
-  <button class="addbtn ed" data-act="tnew" data-id="${r.id}">＋ Reise / Ort in ${esc(r.name)}</button></div>`;
+  <button class="addbtn ed" data-act="tnew" data-id="${r.id}">${ic("plus")}Reise / Ort in ${esc(r.name)}</button></div>`;
 }
 
 function render() {
@@ -298,33 +362,41 @@ function render() {
   const regs = D.regions.slice().sort((a, b) => a.sort - b.sort);
   const strand = regs.filter(r => r.category === "strand"), stadt = regs.filter(r => r.category === "stadt");
   const f = sg("ferien2027-f2") || "all";
+  const tab = (id, icon, label) => `<button role="tab" data-tab="${id}" aria-controls="p-${id}"><span class="ti">${ic(icon)}</span>${label}</button>`;
+  const lt = new Date(lastLoad || Date.now());
   app.innerHTML = `
-<button type="button" class="refresh-fab" data-act="refresh" aria-label="Aktualisieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Aktualisieren</span></button>
 <header class="top">
-  <div><p class="ey">Bejhan &amp; Mirela</p><h1>Ferien 2027</h1></div>
-  <div class="topr"><p class="sub">Ab Zürich · Direktflüge · Rückflug Samstag</p><button class="edbtn ebt" data-act="edit">${EDIT ? "✓ Fertig" : "✏️ Bearbeiten"}</button></div>
+  <div><p class="ey">Bejhan &amp; Mirela</p><h1>Ferien 2027</h1><p class="sub">Ab Zürich · Direktflüge · Rückflug Samstag</p></div>
+  <div class="topr">
+    <button type="button" class="donebtn" data-act="edit">${ic("check")}Fertig</button>
+    <div class="mw">
+      <button type="button" class="iconbtn" data-act="menu" aria-label="Menü" aria-haspopup="menu" aria-expanded="false">${ic("more")}</button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-act="edit"><span class="m-off" style="display:contents">${ic("pencil")}Bearbeiten</span><span class="m-on" style="display:contents">${ic("check")}Bearbeiten beenden</span></button>
+        <button type="button" role="menuitem" data-act="refresh">${ic("refresh")}Aktualisieren</button>
+        <button type="button" role="menuitem" data-act="lock">${ic("lock")}Sperren</button>
+      </div>
+    </div>
+  </div>
 </header>
-<nav class="tabs" role="tablist">
-  <button role="tab" data-tab="strand">🏝️<span>Strand</span></button>
-  <button role="tab" data-tab="stadt">🏙️<span>Stadt</span></button>
-  <button role="tab" data-tab="plan">🗓️<span>Ferien</span></button>
-  <button role="tab" data-tab="infos">ℹ️<span>Infos</span></button>
-</nav>
-<section class="panel" data-panel="strand">
+<section class="panel" id="p-strand" data-panel="strand">
   <div class="seg" role="group" aria-label="Region"><button data-f="all">Alle</button>${strand.map(r => `<button data-f="${r.id}">${esc(r.name)}</button>`).join("")}</div>
-  <p class="legend">Preise total für 2 inkl. Flug · <span class="lg ok"></span> im Budget (≤ CHF ${chf(budget())}) · <span class="lg warn"></span> darüber</p>
+  <p class="legend"><span>Total für 2 inkl. Flug</span><span><i class="lg ok"></i>Budget ≤ CHF ${chf(budget())}</span><span><i class="lg warn"></i>darüber</span></p>
   ${strand.map(group).join("")}
-  <button class="addbtn ed" data-act="rnew" data-cat="strand">＋ Neue Region / Land</button>
+  <button class="addbtn ed" data-act="rnew" data-cat="strand">${ic("plus")}Neue Region / Land</button>
 </section>
-<section class="panel" data-panel="stadt">
-  <p class="legend">Preise total für 2 = Hotel + Flug</p>
+<section class="panel" id="p-stadt" data-panel="stadt">
+  <p class="legend"><span>Preise total für 2 = Hotel + Flug</span></p>
   ${stadt.map(group).join("")}
-  <button class="addbtn ed" data-act="rnew" data-cat="stadt">＋ Neue Kategorie</button>
+  <button class="addbtn ed" data-act="rnew" data-cat="stadt">${ic("plus")}Neue Kategorie</button>
 </section>
-<section class="panel" data-panel="plan">${D.settings.plan_html || ""}</section>
-<section class="panel" data-panel="infos">${D.settings.infos_html || ""}
-  ${D.has_key ? "" : '<p class="hint">⚠️ Automatische Preissuche noch nicht aktiv – SerpApi-Key fehlt.</p>'}</section>
-<p class="foot">Live-Daten · <a href="#" data-act="lock">Sperren</a></p>`;
+<section class="panel" id="p-plan" data-panel="plan">${D.settings.plan_html || ""}</section>
+<section class="panel" id="p-infos" data-panel="infos">${D.settings.infos_html || ""}
+  ${D.has_key ? "" : `<p class="hint">${ic("warn")}<span>Automatische Preissuche noch nicht aktiv – SerpApi-Key fehlt.</span></p>`}</section>
+<p class="foot">Live-Daten · Stand ${String(lt.getHours()).padStart(2, "0")}:${String(lt.getMinutes()).padStart(2, "0")}</p>
+<nav class="tabs" role="tablist" aria-label="Bereiche">
+  ${tab("strand", "palm", "Strand")}${tab("stadt", "city", "Stadt")}${tab("plan", "cal", "Ferien")}${tab("infos", "info", "Infos")}
+</nav>`;
   const tabs = [...app.querySelectorAll("[data-tab]")], panels = [...app.querySelectorAll("[data-panel]")];
   const sel = t => { tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t)); panels.forEach(p => p.hidden = p.dataset.panel !== t); ss("ferien2027-tab", t); };
   tabs.forEach(b => b.onclick = () => { sel(b.dataset.tab); window.scrollTo({ top: 0, behavior: "smooth" }); });
@@ -360,20 +432,20 @@ function openForm(title, fields, values, onSave, adv = []) {
     const fd = new FormData(e.target), o = {};
     [...fields.flat(), ...adv].forEach(f => { o[f.k] = f.type === "check" ? fd.has(f.k) : (fd.get(f.k) ?? "").toString().trim(); if (f.type === "number") o[f.k] = o[f.k] === "" ? null : Number(o[f.k].replace(/'/g, "").replace(",", ".")); });
     const btn = document.getElementById("fsave"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Speichern…';
-    try { await onSave(o); sh.hidden = true; } catch (err) { toast("⚠️ " + esc(err.message)); } finally { btn.disabled = false; btn.textContent = "Speichern"; }
+    try { await onSave(o); sh.hidden = true; } catch (err) { toast(ic("warn") + esc(err.message)); } finally { btn.disabled = false; btn.textContent = "Speichern"; }
   };
   setTimeout(() => sh.querySelector("input,select")?.focus(), 50);
 }
 
-async function reload() { const j = await api("load"); D = j; render(); }
+async function reload() { const j = await api("load"); D = j; lastLoad = Date.now(); render(); }
 
 function regionForm(r, cat) {
   r = r || { category: cat, sort: (D.regions.filter(x => x.category === cat).length + 1) };
   openForm(r.id ? "Region bearbeiten" : "Neue Region / Land", [
     { k: "name", l: "Name (mit Emoji)", ph: "z.B. 🇬🇷 Griechenland", req: true },
     [{ k: "sub", l: "Zusatz", ph: "z.B. Juni" }, { k: "sort", l: "Reihenfolge", type: "number" }],
-    { k: "category", l: "Kategorie", type: "select", opts: [["strand", "🏝️ Strandferien"], ["stadt", "🏙️ Städtereise"]] },
-  ], r, async o => { await api("save_region", { region: { ...o, id: r.id } }); await reload(); toast("✓ Gespeichert"); });
+    { k: "category", l: "Kategorie", type: "select", opts: [["strand", "Strandferien"], ["stadt", "Städtereise"]] },
+  ], r, async o => { await api("save_region", { region: { ...o, id: r.id } }); await reload(); toast(ic("check") + "Gespeichert"); });
 }
 
 function tripForm(t, regionId) {
@@ -390,7 +462,7 @@ function tripForm(t, regionId) {
     { k: "flight_info", l: "Flug-Info", type: "area", ph: "z.B. Edelweiss nonstop, Hin 10:00 → 14:00" },
     { k: "note", l: "Notiz / Tipp", type: "area" },
     { k: "reco", l: "★ Als Tipp markieren", type: "check" },
-    { k: "search", l: "✈️ Flugpreis automatisch suchen (Google Flights)", type: "check", def: isNew || t.flight_pp == null },
+    { k: "search", l: "Flugpreis automatisch suchen (Google Flights)", type: "check", def: isNew || t.flight_pp == null },
   ], { ...t, extras_txt: ex, search: undefined, flight_total: t.flight_pp != null ? Math.round(t.flight_pp * 2 * 100) / 100 : null, flight_total_max: t.flight_pp_max != null ? t.flight_pp_max * 2 : null }, async o => {
     o.flight_pp = o.flight_total == null ? null : o.flight_total / 2; o.flight_pp_max = o.flight_total_max == null ? null : o.flight_total_max / 2; delete o.flight_total; delete o.flight_total_max;
     const extras = (o.extras_txt || "").split("\n").map(l => l.split(/:\s*/)).filter(a => a[0]).map(([k, ...v]) => [k.trim(), v.join(": ").trim()]);
@@ -398,7 +470,7 @@ function tripForm(t, regionId) {
     const j = await api("save_trip", { trip: { ...o, extras, id: t.id }, search });
     await reload();
     const id = j.trip.id; const d = document.getElementById("t-" + id); if (d) d.open = true;
-    toast(j.price ? (j.price.ok ? `✓ Gespeichert · Flug CHF ${chf(j.price.price2)} für 2` : `✓ Gespeichert · Flugsuche: ${esc(j.price.error)}`) : (o.search === false || D.has_key ? "✓ Gespeichert" : "✓ Gespeichert · Preissuche inaktiv (kein API-Key)"), 5000);
+    toast(j.price ? (j.price.ok ? `${ic("check")}Gespeichert · Flug CHF ${chf(j.price.price2)} für 2` : `${ic("check")}Gespeichert · Flugsuche: ${esc(j.price.error)}`) : (o.search === false || D.has_key ? ic("check") + "Gespeichert" : ic("check") + "Gespeichert · Preissuche inaktiv (kein API-Key)"), 5000);
   }, [
     [{ k: "flight_out", l: "Hinflug (falls anders)", type: "date" }, { k: "flight_back", l: "Rückflug (falls anders)", type: "date" }],
     { k: "flight_url", l: "Flug-Link", ph: "https://…" },
@@ -418,17 +490,17 @@ function hotelForm(h, tripId) {
     { k: "meal", l: "Verpflegung", type: "select", opts: MEALS.map(m => [m, m || "–"]) },
     { k: "total2", l: `Preis total für 2 Personen (CHF, ${nights(t)} Nächte)`, type: "number", ph: "leer = automatisch suchen" },
     [{ k: "year_open", l: "Eröffnet (Jahr)", type: "number", ph: "z.B. 2022" }, { k: "year_reno", l: "Renoviert (Jahr)", type: "number", ph: "z.B. 2024" }],
-    { k: "sea", l: isBeach ? "Meer / Baden" : "Meer", type: "select", opts: [["", "–"], ["ruhig", "🌊 Ruhiges Meer"], ["leicht", "〰️ Leichte Wellen"], ["wellen", "〰️ Wellen"]] },
-    { k: "adults_only", l: "💑 Adults only", type: "check" },
-    { k: "free_cancel", l: "✅ Gratis Storno", type: "check" },
-    { k: "d_state", l: "🏨 Zustand", ph: "z.B. Komplett renoviert, Wiedereröffnung 2025" },
-    { k: "d_room", l: "🛏️ Zimmer", ph: "z.B. Juniorsuite mit Jacuzzi" },
-    { k: "d_loc", l: isBeach ? "🏖️ Strand" : "📍 Lage", ph: isBeach ? "z.B. Sandstrand Bávaro, gut zum Baden" : "z.B. Altstadt, nahe Hagia Sophia" },
-    { k: "d_food", l: "🍽️ Essen", ph: "z.B. 7 Restaurants · sehr gelobt / gelobt / gemischt / schwach" },
-    { k: "d_extra", l: "✨ Besonderes", ph: "z.B. Rooftop-Pool" },
-    { k: "d_warn", l: "⚠️ Achtung", ph: "z.B. Wellen, auf Flagge achten" },
-    { k: "d_offer", l: "💳 Angebot", ph: "z.B. trivago · Junior Suite · gratis Storno bis 29.03." },
-    { k: "search", l: "🔄 Preis automatisch suchen (Google Hotels)", type: "check", def: isNew },
+    { k: "sea", l: isBeach ? "Meer / Baden" : "Meer", type: "select", opts: [["", "–"], ["ruhig", "Ruhiges Meer"], ["leicht", "Leichte Wellen"], ["wellen", "Wellen"]] },
+    { k: "adults_only", l: "Adults only", type: "check" },
+    { k: "free_cancel", l: "Gratis Storno", type: "check" },
+    { k: "d_state", l: "Zustand", ph: "z.B. Komplett renoviert, Wiedereröffnung 2025" },
+    { k: "d_room", l: "Zimmer", ph: "z.B. Juniorsuite mit Jacuzzi" },
+    { k: "d_loc", l: isBeach ? "Strand" : "Lage", ph: isBeach ? "z.B. Sandstrand Bávaro, gut zum Baden" : "z.B. Altstadt, nahe Hagia Sophia" },
+    { k: "d_food", l: "Essen", ph: "z.B. 7 Restaurants · sehr gelobt / gelobt / gemischt / schwach" },
+    { k: "d_extra", l: "Besonderes", ph: "z.B. Rooftop-Pool" },
+    { k: "d_warn", l: "Achtung", ph: "z.B. Wellen, auf Flagge achten" },
+    { k: "d_offer", l: "Angebot", ph: "z.B. trivago · Junior Suite · gratis Storno bis 29.03." },
+    { k: "search", l: "Preis automatisch suchen (Google Hotels)", type: "check", def: isNew },
   ], { ...h, search: undefined }, async o => {
     const search = o.search; delete o.search;
     if (o.total2 != null && (isNew || o.total2 !== Number(h.total2))) { o.src = o.src || "manuell"; o.price_status = "ok"; }
@@ -436,7 +508,7 @@ function hotelForm(h, tripId) {
     if (o.maps_url === "") o.maps_url = null;
     const j = await api("save_hotel", { hotel: { ...o, trip_id: h.trip_id, id: h.id }, search: search && (o.total2 == null || !isNew) });
     await reload();
-    toast(j.price ? (j.price.ok ? `✓ Gespeichert · Preis gefunden: CHF ${chf(j.price.hotel.total2)} für 2` : `✓ Gespeichert · ${esc(j.price.error)}`) : "✓ Gespeichert · Booking- & Karten-Link erstellt", 5000);
+    toast(j.price ? (j.price.ok ? `${ic("check")}Gespeichert · Preis gefunden: CHF ${chf(j.price.hotel.total2)} für 2` : `${ic("check")}Gespeichert · ${esc(j.price.error)}`) : ic("check") + "Gespeichert · Booking- & Karten-Link erstellt", 5000);
   }, [
     { k: "src", l: "Quelle (kurz)", ph: "Booking / Trivago / manuell" },
     { k: "note", l: "Alte Beschreibung (nur falls keine Felder oben)", type: "area" },
@@ -445,38 +517,48 @@ function hotelForm(h, tripId) {
   ]);
 }
 
-async function busy(btn, fn) { const t = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Suche…'; try { await fn(); } catch (e) { toast("⚠️ " + esc(e.message)); } finally { btn.disabled = false; btn.innerHTML = t; } }
+async function busy(btn, fn) { const t = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Suche…'; try { await fn(); } catch (e) { toast(ic("warn") + esc(e.message)); } finally { btn.disabled = false; btn.innerHTML = t; } }
 
-document.addEventListener("click", e => { onClick(e).catch(x => toast("⚠️ " + esc(x.message))); });
+function closeMenu() {
+  const m = document.getElementById("menu"); if (!m || m.hidden) return;
+  m.hidden = true; document.querySelector('[data-act="menu"]')?.setAttribute("aria-expanded", "false");
+}
+document.addEventListener("click", e => { if (!e.target.closest(".mw")) closeMenu(); onClick(e).catch(x => toast(ic("warn") + esc(x.message))); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); document.getElementById("sheet").hidden = true; } });
+/* automatisch aktualisieren, wenn man zur Seite zurückkehrt (statt Aktualisieren-Knopf) */
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || !D || Date.now() - lastLoad < 60000 || !document.getElementById("sheet").hidden) return;
+  const y = scrollY;
+  try { await reload(); scrollTo(0, y); } catch (_) {}
+});
 async function onClick(e) {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
   if (["edit", "lock"].includes(a) || b.tagName === "BUTTON") e.preventDefault();
-  if (a === "edit") { EDIT = !EDIT; document.body.classList.toggle("edit", EDIT); b.textContent = EDIT ? "✓ Fertig" : "✏️ Bearbeiten"; return; }
+  if (a === "menu") { const m = document.getElementById("menu"), open = m.hidden; m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) m.querySelector("button")?.focus(); return; }
+  if (b.closest(".menu")) closeMenu();
+  if (a === "edit") { EDIT = !EDIT; document.body.classList.toggle("edit", EDIT); toast(EDIT ? ic("pencil") + "Bearbeiten aktiv" : ic("check") + "Bearbeiten beendet", 1800); return; }
   if (a === "refresh") {
-    if (b.classList.contains("spin")) return;
-    b.classList.add("spin");
     const y = scrollY;
-    try { await reload(); scrollTo(0, y); toast("✓ Aktualisiert"); }
+    try { await reload(); scrollTo(0, y); toast(ic("check") + "Aktualisiert"); }
     catch (x) { if (x.status === 503) { toast("Die Seite ist gerade offline."); } else throw x; }
-    finally { setTimeout(() => document.querySelector('[data-act="refresh"]')?.classList.remove("spin"), 400); }
     return;
   }
   if (a === "lock") { ss(KEY, null); location.reload(); return; }
   if (a === "rnew") return regionForm(null, b.dataset.cat);
   if (a === "redit") return regionForm(D.regions.find(r => r.id === id));
-  if (a === "rdel") { const r = D.regions.find(x => x.id === id); const n = D.trips.filter(t => t.region_id === id).length; if (!confirm(`Region «${r.name}» löschen?${n ? `\nAuch ${n} Reise(n) mit allen Hotels werden gelöscht.` : ""}`)) return; await api("delete_region", { id }); await reload(); return toast("🗑️ Gelöscht"); }
+  if (a === "rdel") { const r = D.regions.find(x => x.id === id); const n = D.trips.filter(t => t.region_id === id).length; if (!confirm(`Region «${r.name}» löschen?${n ? `\nAuch ${n} Reise(n) mit allen Hotels werden gelöscht.` : ""}`)) return; await api("delete_region", { id }); await reload(); return toast(ic("trash") + "Gelöscht"); }
   if (a === "tnew") return tripForm(null, id);
   if (a === "tedit") return tripForm(D.trips.find(t => t.id === id));
-  if (a === "tdel") { const t = D.trips.find(x => x.id === id); if (!confirm(`Reise «${t.title}» mit allen Hotels löschen?`)) return; await api("delete_trip", { id }); await reload(); return toast("🗑️ Gelöscht"); }
+  if (a === "tdel") { const t = D.trips.find(x => x.id === id); if (!confirm(`Reise «${t.title}» mit allen Hotels löschen?`)) return; await api("delete_trip", { id }); await reload(); return toast(ic("trash") + "Gelöscht"); }
   if (a === "hnew") return hotelForm(null, id);
   if (a === "hedit") return hotelForm(D.hotels.find(h => h.id === id));
-  if (a === "hdel") { const h = D.hotels.find(x => x.id === id); if (!confirm(`Hotel «${h.name}» löschen?`)) return; await api("delete_hotel", { id }); await reload(); return toast("🗑️ Gelöscht"); }
+  if (a === "hdel") { const h = D.hotels.find(x => x.id === id); if (!confirm(`Hotel «${h.name}» löschen?`)) return; await api("delete_hotel", { id }); await reload(); return toast(ic("trash") + "Gelöscht"); }
   if (a === "hprice" || a === "fprice") {
     return busy(b, async () => {
       const j = await api(a === "hprice" ? "hotel_price" : "flight_price", { id });
       await reload();
-      toast(j.ok ? (a === "hprice" ? `✓ CHF ${chf(j.hotel.total2)} für 2 (${esc(j.matched)})` : `✓ Flug CHF ${chf(j.price2)} für 2`) : "⚠️ " + esc(j.error), 5000);
+      toast(j.ok ? (a === "hprice" ? `${ic("check")}CHF ${chf(j.hotel.total2)} für 2 (${esc(j.matched)})` : `${ic("check")}Flug CHF ${chf(j.price2)} für 2`) : ic("warn") + esc(j.error), 5000);
     });
   }
 }
@@ -486,7 +568,7 @@ const f = document.getElementById("f"), pin = document.getElementById("pin"), go
 async function tryPin(v, silent) {
   go.disabled = true; err.textContent = ""; PIN = v;
   try {
-    D = await api("load"); ss(KEY, v);
+    D = await api("load"); lastLoad = Date.now(); ss(KEY, v);
     document.getElementById("lock").remove(); document.getElementById("app").hidden = false; render();
   } catch (e) {
     if (e.status === 503) { showOffline(v); return; }
