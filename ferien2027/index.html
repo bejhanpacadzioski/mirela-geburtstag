@@ -11,8 +11,8 @@
 <style>
 /* Flaggen überall gleich (auch Windows): Twemoji-Grafiken (CC-BY 4.0, Twitter) via country-flag-emoji-polyfill (MIT), nur für Flaggen-Zeichen */
 @font-face{font-family:"Flags";src:url("flags.woff2") format("woff2");unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;font-display:swap}
-:root{--bg:#F2F5F9;--card:#FFF;--ink:#17213A;--muted:#55607A;--line:#D6DDE8;--lake:#24507E;--lake-soft:#E3ECF6;--gold:#8A5E16;--gold-soft:#F6EBD6;--ok:#2E7D4F;--ok-soft:#E3F2E8;--warn:#A4521B;--warn-soft:#FBE9DC;--safe-b:env(safe-area-inset-bottom,0px);--nav-h:66px}
-@media (prefers-color-scheme:dark){:root{--bg:#0F1524;--card:#18213A;--ink:#E8ECF4;--muted:#9AA5BC;--line:#2B3654;--lake:#7FA8D6;--lake-soft:#22365A;--gold:#D9A954;--gold-soft:#3A2F1A;--ok:#7CCB9A;--ok-soft:#18332A;--warn:#E8A070;--warn-soft:#3A2618}}
+:root{--bg:#F2F5F9;--card:#FFF;--ink:#17213A;--muted:#55607A;--line:#D6DDE8;--lake:#24507E;--lake-soft:#E3ECF6;--gold:#8A5E16;--gold-soft:#F6EBD6;--ok:#2E7D4F;--ok-soft:#E3F2E8;--warn:#A4521B;--warn-soft:#FBE9DC;--heart:#D33A6A;--heart-soft:#FCE9F0;--safe-b:env(safe-area-inset-bottom,0px);--nav-h:66px}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1524;--card:#18213A;--ink:#E8ECF4;--muted:#9AA5BC;--line:#2B3654;--lake:#7FA8D6;--lake-soft:#22365A;--gold:#D9A954;--gold-soft:#3A2F1A;--ok:#7CCB9A;--ok-soft:#18332A;--warn:#E8A070;--warn-soft:#3A2618;--heart:#F27FA4;--heart-soft:#3B1D2A}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Flags,Figtree,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:Flags,Gloock,Georgia,serif;font-weight:400;line-height:1.15;margin:0}
@@ -44,7 +44,7 @@ button:disabled{opacity:.6;cursor:wait}
 .donebtn{display:none;width:auto;padding:0 16px;border-radius:999px;background:var(--gold);border-color:var(--gold);color:#fff;align-items:center;gap:6px;font-size:15px}
 body.edit .donebtn{display:inline-flex}
 .mw{position:relative}
-.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(10,15,30,.18)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:250px;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(10,15,30,.18)}
 .menu[hidden]{display:none}
 .menu button{display:flex;align-items:center;gap:12px;width:100%;padding:0 12px;background:transparent;border:0;border-radius:10px;color:var(--ink);font-weight:500;text-align:left}
 .menu button:hover,.menu button:active{background:var(--bg)}
@@ -96,6 +96,32 @@ button.ot:active{background:var(--bg)}
 .pnote{margin:2px 2px 0;font-size:13px;color:var(--muted)}
 .flat{margin-top:10px}
 .d[hidden]{display:none}
+
+/* Favoriten */
+.sep{flex:0 0 1px;align-self:stretch;margin:6px 2px;background:var(--line)}
+.seg .fchip{gap:6px}
+.fchip .i{width:16px;height:16px;color:var(--heart)}
+.seg .fchip[aria-pressed=true]{background:var(--heart);border-color:var(--heart);color:#fff}
+.seg .fchip[aria-pressed=true] .i{color:#fff;fill:currentColor}
+.fvb{flex:none!important;width:48px!important;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+.fvb .i{width:22px;height:22px;transition:transform .15s}
+.fvb:active .i{transform:scale(.85)}
+.fvb.on{color:var(--heart);background:var(--heart-soft);border-color:var(--heart)}
+.fvb.on .i{fill:currentColor}
+.lk{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--heart);margin-left:auto}
+.lk .i{width:14px;height:14px;fill:currentColor}
+.lk.both{background:var(--heart-soft);border-radius:999px;padding:1px 9px 1px 7px}
+.h.match{border-color:var(--heart);box-shadow:inset 0 0 0 1px var(--heart)}
+.rc.hm,.rc.hf{color:var(--heart);background:var(--heart-soft)}
+.rc.hm .i,.rc.hf .i{fill:currentColor}
+.on.fav{background:var(--heart-soft);border-color:transparent}.on.fav .i{color:var(--heart);fill:currentColor}
+.favempty{display:flex;gap:8px;align-items:flex-start;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.favempty .i{width:18px;height:18px;color:var(--heart);flex:none;vertical-align:-3px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.who button{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:96px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;font-size:17px}
+.who button .i{width:28px;height:28px;color:var(--lake)}
+.who button.on{border-color:var(--lake);box-shadow:inset 0 0 0 1px var(--lake)}
+.hintx .i{width:14px;height:14px;color:var(--heart);fill:currentColor}
 
 /* Regionen + Reisen */
 .grp{margin-bottom:14px}
@@ -284,6 +310,8 @@ chev:'<path d="m6 9 6 6 6-6"/>',
 clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 trophy:'<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
 wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
 drink:'<path d="M12 12 4.207 4.207A.707.707 0 0 1 4.707 3h14.586a.707.707 0 0 1 .5 1.207z"/><path d="M12 12v10"/><path d="M7 22h10"/>'
 };
 const ic = (n, c = "") => `<svg class="i${c ? " " + c : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -314,7 +342,7 @@ const rnum = h => parseFloat(String(h.rating || "").replace(",", ".")) || 0;
 const SORTS = [["std", "Standard"], ["price", "Günstigste zuerst"], ["rating", "Beste Bewertung"], ["date", "Früheste zuerst"]];
 const sortMode = () => { const s = sg("ferien2027-sort"); return SORTS.some(x => x[0] === s) ? s : "std"; };
 const hotelsRaw = t => D.hotels.filter(h => h.trip_id === t.id);
-const hotelsOf = t => hotelsRaw(t).sort(sortMode() === "rating" ? (a, b) => rnum(b) - rnum(a) || (a.total2 ?? 1e9) - (b.total2 ?? 1e9) : (a, b) => (a.total2 ?? 1e9) - (b.total2 ?? 1e9));
+const hotelsOf = t => hotelsRaw(t).filter(favOk).sort(sortMode() === "rating" ? (a, b) => rnum(b) - rnum(a) || (a.total2 ?? 1e9) - (b.total2 ?? 1e9) : (a, b) => (a.total2 ?? 1e9) - (b.total2 ?? 1e9));
 const minPrice = t => { const ps = hotelsRaw(t).map(h => pp(h, t)).filter(x => x != null); return ps.length ? Math.min(...ps) : null; };
 const maxRating = t => Math.max(0, ...hotelsRaw(t).map(rnum));
 const tripStart = t => String(t.flight_out || t.date_from || "9999");
@@ -336,6 +364,15 @@ function stornoDate(h) {
 const STALE_DAYS = 7;
 const priceAge = h => h.price_checked_at ? (Date.now() - Date.parse(h.price_checked_at)) / 864e5 : null;
 const isStale = h => h.total2 != null && priceAge(h) > STALE_DAYS;
+/* Favoriten pro Person (Gerät merkt sich, wer man ist) */
+const PEOPLE = { b: "Bejhan", m: "Mirela" };
+const ME_KEY = "ferien2027-me";
+const me = () => { const v = sg(ME_KEY); return PEOPLE[v] ? v : null; };
+const favOf = h => Array.isArray(h.fav) ? h.fav : [];
+const isMatch = h => favOf(h).includes("b") && favOf(h).includes("m");
+const FAVF = ["all", "mine", "both"];
+const favMode = () => { const v = sg("ferien2027-fav"); return FAVF.includes(v) && (v !== "mine" || me()) ? v : "all"; };
+const favOk = h => { const m = favMode(); return m === "all" || (m === "mine" ? favOf(h).includes(me()) : isMatch(h)); };
 function bkLink(h, t) {
   try {
     const u = new URL(h.booking_url);
@@ -352,7 +389,7 @@ function badges(h) {
   const out = [];
   const ml = h.meal || "", ai = /inclusive/i.test(ml);
   if (ml) out.push(`<span class="b">${ic(ai ? "drink" : /frühstück/i.test(ml) ? "coffee" : "food")}${esc(ml)}</span>`);
-  if (h.adults_only) out.push(`<span class="b">${ic("heart")}Adults only</span>`);
+  if (h.adults_only) out.push(`<span class="b">${ic("users")}Adults only</span>`);
   if (SEA[h.sea]) out.push(`<span class="b">${ic("waves")}${SEA[h.sea]}</span>`);
   return out.join("");
 }
@@ -389,15 +426,17 @@ function hotelRow(h, t, isBeach) {
   const B = budget();
   const bar = isBeach && p != null ? `<div class="bb${over ? " over" : ""}"><span class="bbt"><i style="width:${Math.min(100, Math.round(p / B * 100))}%"></i></span><small>${over ? `CHF ${chf(p - B)} über Budget` : `CHF ${chf(B - p)} unter Budget`}</small></div>` : "";
   const meta = [h.stars ? `<span class="st">${esc(h.stars)}</span>` : "", yearInfo(h) ? `<span class="yr">${yearInfo(h)}</span>` : ""].filter(Boolean).join('<span class="yr">·</span>');
-  return `<li class="h${over ? " over" : ""}" data-h="${h.id}">
+  const fv = favOf(h), mine = !!me() && fv.includes(me()), match = isMatch(h);
+  const liked = match ? `<span class="lk both">${ic("heart")}Ihr beide</span>` : fv.length ? `<span class="lk">${ic("heart")}${fv[0] === me() ? "Du" : PEOPLE[fv[0]] || ""}</span>` : "";
+  return `<li class="h${over ? " over" : ""}${match ? " match" : ""}" data-h="${h.id}">
   <div class="h1"><span class="hnm">${esc(h.name)}</span><span class="hp">${price}</span></div>
-  ${rat || meta ? `<div class="h2">${rat}${meta}</div>` : ""}
+  ${rat || meta || liked ? `<div class="h2">${rat}${meta}${liked}</div>` : ""}
   ${split ? `<p class="hs2">${split}</p>` : ""}${srcLine}
   ${storno ? `<p class="hfc">${storno}</p>` : ""}${bar}
   <div class="bdg">${badges(h)}</div>
   ${details(h, isBeach)}
   ${/^Google/.test(h.src || "") && h.price_info ? `<p class="hh">Google-Treffer: ${esc(h.price_info)}</p>` : ""}
-  <div class="hl"><a href="${esc(bkLink(h, t))}" target="_blank" rel="noopener">${ic("bed2")}Booking</a><a href="${esc(h.maps_url || "#")}" target="_blank" rel="noopener">${ic("pin")}Karte</a></div>
+  <div class="hl"><button type="button" class="fvb${mine ? " on" : ""}" data-act="fav" data-id="${h.id}" aria-pressed="${mine}" aria-label="${mine ? "Aus meinen Favoriten entfernen" : "Zu meinen Favoriten"}">${ic("heart")}</button><a href="${esc(bkLink(h, t))}" target="_blank" rel="noopener">${ic("bed2")}Booking</a><a href="${esc(h.maps_url || "#")}" target="_blank" rel="noopener">${ic("pin")}Karte</a></div>
   <div class="ed edrow"><button data-act="hedit" data-id="${h.id}">${ic("pencil")}Bearbeiten</button><button data-act="hprice" data-id="${h.id}">${ic("search")}Preis suchen</button><button class="del" data-act="hdel" data-id="${h.id}">${ic("trash")}Löschen</button></div>
 </li>`;
 }
@@ -412,11 +451,13 @@ function card(t, isBeach) {
   const dates = d1 ? `${dt(d1)} – ${dt(d2)}${n ? ` · ${n} Nächte` : ""}` : "Daten offen";
   const fp = t.flight_pp != null ? `Flug CHF ${chf(t.flight_pp * 2)}${t.flight_pp_max ? "–" + chf(t.flight_pp_max * 2) : ""} für 2, hin &amp; zurück` : "Flugpreis offen";
   const extras = (t.extras || []).map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(v)}</li>`).join("");
+  const all = hotelsRaw(t), nMatch = all.filter(isMatch).length, nFav = all.filter(h => favOf(h).length).length;
+  const favChip = nMatch ? `<span class="rc hm">${ic("heart")}${nMatch > 1 ? nMatch + " Matches" : "Match"}</span>` : nFav ? `<span class="rc hf" aria-label="${nFav} Favoriten">${ic("heart")}${nFav}</span>` : "";
   const fa = t.flight_auto ? `<span>${esc(t.flight_auto)}${t.flight_url ? ` · <a href="${esc(t.flight_url)}" target="_blank" rel="noopener">ansehen</a>` : ""}</span>` : "";
   return `<details class="d" id="t-${t.id}" data-t="${t.id}" data-region="${t.region_id}">
 <summary>
   <span class="df">${t.flag ? esc(t.flag) : ic("pin")}</span>
-  <span class="dm"><b>${esc(t.title)}${t.reco ? `<span class="rc">${ic("star")}Tipp</span>` : ""}</b><small>${esc(t.subtitle || "")}</small><small class="dt">${dates}</small></span>
+  <span class="dm"><b>${esc(t.title)}${t.reco ? `<span class="rc">${ic("star")}Tipp</span>` : ""}${favChip}</b><small>${esc(t.subtitle || "")}</small><small class="dt">${dates}</small></span>
   <span class="dp ${cls}">${lo == null ? '<small>Preis</small><b class="pend">offen</b>' : `<small>ab CHF</small><b>${chf(lo)}</b><small>für 2</small>`}</span>
 </summary>
 <div class="db">
@@ -432,7 +473,8 @@ function card(t, isBeach) {
 
 function group(r) {
   const isBeach = r.category === "strand";
-  const ts = sortTrips(D.trips.filter(t => t.region_id === r.id));
+  const ts = sortTrips(D.trips.filter(t => t.region_id === r.id)).filter(t => favMode() === "all" || hotelsOf(t).length);
+  if (!ts.length && favMode() !== "all") return "";
   return `<div class="grp" data-region="${r.id}"><h2>${esc(r.name)} <small>${esc(r.sub || "")}</small>
   <span class="ed"><button data-act="redit" data-id="${r.id}">${ic("pencil")}Bearbeiten</button><button class="del" data-act="rdel" data-id="${r.id}">${ic("trash")}Löschen</button></span></h2>
   ${ts.map(t => card(t, isBeach)).join("") || '<p class="empty">Noch keine Reisen</p>'}
@@ -461,11 +503,17 @@ function overview(cat) {
   /* nächste Storno-Frist */
   const dl = rows.map(r => ({ ...r, d: stornoDate(r.h) })).filter(r => r.d && daysTo(r.d) >= 0).sort((a, b) => a.d - b.d)[0];
   const stale = rows.filter(r => isStale(r.h)).length;
+  const nm = rows.filter(r => isMatch(r.h)).length;
   const notes = [
+    nm && favMode() !== "both" ? `<button type="button" class="on fav" data-act="favf" data-v="both">${ic("heart")}<span><b>${nm} ${nm === 1 ? "Hotel mögt" : "Hotels mögt"} ihr beide</b> · anzeigen</span></button>` : "",
     dl ? `<button type="button" class="on${daysTo(dl.d) <= 14 ? " soon" : ""}" data-act="goto" data-id="${dl.t.id}" data-h="${dl.h.id}">${ic("clock")}<span>Nächste Storno-Frist: <b>${ddmm(dl.d)}</b> · ${esc(dl.h.name)} (${daysTo(dl.d) === 0 ? "heute" : `in ${daysTo(dl.d)} Tagen`})</span></button>` : "",
     stale ? `<p class="on stale">${ic("clock")}<span>${stale} ${stale === 1 ? "Preis ist" : "Preise sind"} älter als ${STALE_DAYS} Tage</span></p>` : "",
   ].join("");
   return `<div class="ovw"><div class="ots">${tiles.join("")}</div>${notes ? `<div class="ons">${notes}</div>` : ""}</div>`;
+}
+function favChips() {
+  const m = favMode();
+  return `<button type="button" class="fchip" data-act="favf" data-v="mine" aria-pressed="${m === "mine"}">${ic("heart")}Meine</button><button type="button" class="fchip" data-act="favf" data-v="both" aria-pressed="${m === "both"}">${ic("heart")}Ihr beide</button>`;
 }
 function tools(cat) {
   const label = cat === "strand" ? `<span class="legend"><span><i class="lg ok"></i>im Budget</span><span><i class="lg warn"></i>darüber</span></span>` : `<span class="legend"><span>Total für 2 = Hotel + Flug</span></span>`;
@@ -473,9 +521,12 @@ function tools(cat) {
 }
 /* Standard: nach Regionen gruppiert · sortiert: eine Liste über alle Regionen */
 function listing(regs, cat) {
-  if (sortMode() === "std") return regs.map(group).join("") + `<button class="addbtn ed" data-act="rnew" data-cat="${cat}">${ic("plus")}${cat === "strand" ? "Neue Region / Land" : "Neue Kategorie"}</button>`;
+  const fm = favMode();
+  const none = fm === "all" ? "" : `<p class="empty favempty">${ic("heart")}<span>${fm === "both" ? "Noch keine Hotels, die ihr beide mögt." : "Noch keine Favoriten."} Tippe auf ${ic("heart")} bei einem Hotel.</span></p>`;
+  if (sortMode() === "std") return (regs.map(group).join("") || none) + `<button class="addbtn ed" data-act="rnew" data-cat="${cat}">${ic("plus")}${cat === "strand" ? "Neue Region / Land" : "Neue Kategorie"}</button>`;
   const ids = new Set(regs.map(r => r.id));
-  return `<div class="flat">${sortTrips(D.trips.filter(t => ids.has(t.region_id))).map(t => card(t, cat === "strand")).join("") || '<p class="empty">Noch keine Reisen</p>'}</div>
+  const ts = sortTrips(D.trips.filter(t => ids.has(t.region_id))).filter(t => fm === "all" || hotelsOf(t).length);
+  return `<div class="flat">${ts.map(t => card(t, cat === "strand")).join("") || none || '<p class="empty">Noch keine Reisen</p>'}</div>
   <p class="hint ed">${ic("info")}<span>Zum Hinzufügen von Regionen und Reisen die Sortierung «Standard» wählen.</span></p>`;
 }
 
@@ -497,6 +548,7 @@ function render() {
       <div class="menu" id="menu" role="menu" hidden>
         <button type="button" role="menuitem" data-act="edit"><span class="m-off" style="display:contents">${ic("pencil")}Bearbeiten</span><span class="m-on" style="display:contents">${ic("check")}Bearbeiten beenden</span></button>
         <button type="button" role="menuitem" data-act="refresh">${ic("refresh")}Aktualisieren</button>
+        <button type="button" role="menuitem" data-act="me">${ic("user")}<span>${me() ? `Ich bin <b>${PEOPLE[me()]}</b> <span class="pn">· wechseln</span>` : "Wer bin ich?"}</span></button>
         <button type="button" role="menuitem" data-act="lock">${ic("lock")}Sperren</button>
       </div>
     </div>
@@ -504,13 +556,14 @@ function render() {
 </header>
 <section class="panel" id="p-strand" data-panel="strand">
   ${overview("strand")}
-  <div class="seg" role="group" aria-label="Region"><button data-f="all">Alle</button>${strand.map(r => `<button data-f="${r.id}">${esc(r.name)}</button>`).join("")}</div>
+  <div class="seg" role="group" aria-label="Filter">${favChips()}<span class="sep" aria-hidden="true"></span><button data-f="all">Alle</button>${strand.map(r => `<button data-f="${r.id}">${esc(r.name)}</button>`).join("")}</div>
   ${tools("strand")}
   <p class="pnote">Preise total für 2 inkl. Flug · Budget CHF ${chf(budget())}</p>
   ${listing(strand, "strand")}
 </section>
 <section class="panel" id="p-stadt" data-panel="stadt">
   ${overview("stadt")}
+  <div class="seg" role="group" aria-label="Filter">${favChips()}</div>
   ${tools("stadt")}
   ${listing(stadt, "stadt")}
 </section>
@@ -644,6 +697,35 @@ function hotelForm(h, tripId) {
 
 async function busy(btn, fn) { const t = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Suche…'; try { await fn(); } catch (e) { toast(ic("warn") + esc(e.message)); } finally { btn.disabled = false; btn.innerHTML = t; } }
 
+/* Wer bin ich? (einmal pro Gerät) */
+function pickMe(after) {
+  const sh = document.getElementById("sheet"), cur = me();
+  sh.innerHTML = `<div class="sh" role="dialog" aria-labelledby="whoh"><h3 id="whoh">Wer bist du?</h3><p class="hintx">Einmal pro Gerät – damit deine ${ic("heart")} dir gehören.</p>
+    <div class="who">${Object.entries(PEOPLE).map(([k, n]) => `<button type="button" data-me="${k}" class="${cur === k ? "on" : ""}">${ic("user")}${n}</button>`).join("")}</div>
+    <div class="shb"><button type="button" class="sec" data-close>Abbrechen</button></div></div>`;
+  sh.hidden = false;
+  sh.onclick = e => {
+    const b = e.target.closest("[data-me]");
+    if (b) { ss(ME_KEY, b.dataset.me); sh.hidden = true; render(); toast(`${ic("check")}Hallo ${PEOPLE[b.dataset.me]}!`, 1800); after?.(); return; }
+    if (e.target === sh || e.target.closest("[data-close]")) sh.hidden = true;
+  };
+  setTimeout(() => sh.querySelector("[data-me]")?.focus(), 50);
+}
+/* Herz: sofort anzeigen, dann speichern (bei Fehler zurücksetzen) */
+async function toggleFav(id) {
+  const who = me(); if (!who) return pickMe(() => toggleFav(id).catch(x => toast(ic("warn") + esc(x.message))));
+  const h = D.hotels.find(x => x.id === id); if (!h) return;
+  const prev = favOf(h), on = !prev.includes(who);
+  h.fav = on ? [...new Set([...prev, who])].sort() : prev.filter(x => x !== who);
+  render();
+  try {
+    const j = await api("fav", { id, who, on });
+    h.fav = Array.isArray(j.fav) ? j.fav : h.fav;
+    render();
+    if (on && isMatch(h)) toast(`${ic("heart")}Match! Ihr mögt beide dieses Hotel`, 3000);
+  } catch (x) { h.fav = prev; render(); throw x; }
+}
+
 function closeMenu() {
   const m = document.getElementById("menu"); if (!m || m.hidden) return;
   m.hidden = true; document.querySelector('[data-act="menu"]')?.setAttribute("aria-expanded", "false");
@@ -662,8 +744,17 @@ async function onClick(e) {
   if (["edit", "lock"].includes(a) || b.tagName === "BUTTON") e.preventDefault();
   if (a === "menu") { const m = document.getElementById("menu"), open = m.hidden; m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) m.querySelector("button")?.focus(); return; }
   if (b.closest(".menu")) closeMenu();
+  if (a === "fav") return toggleFav(id);
+  if (a === "favf") {
+    const v = b.dataset.v, next = favMode() === v ? "all" : v;
+    if (next === "mine" && !me()) return pickMe(() => { ss("ferien2027-fav", "mine"); render(); });
+    ss("ferien2027-fav", next); render(); return;
+  }
+  if (a === "me") return pickMe();
   if (a === "goto") {
-    const d = document.getElementById("t-" + id); if (!d) return;
+    let d = document.getElementById("t-" + id);
+    if ((!d || (b.dataset.h && !d.querySelector(`[data-h="${b.dataset.h}"]`))) && favMode() !== "all") { ss("ferien2027-fav", "all"); render(); d = document.getElementById("t-" + id); }
+    if (!d) return;
     if (d.hidden || d.closest(".grp[hidden]")) d.closest(".panel").querySelector('[data-f="all"]')?.click();
     if (d.open) d.scrollIntoView({ behavior: "smooth", block: "start" }); else d.open = true;
     const hl = b.dataset.h && d.querySelector(`[data-h="${b.dataset.h}"]`);
