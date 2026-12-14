@@ -205,6 +205,13 @@ body.nobudget .hp b{color:var(--ink)}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
 
 /* Bearbeiten-Modus */
+.hidbtn{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;margin-left:auto;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.hidbtn .i{width:16px;height:16px}
+.grp.hid,.d.hid{opacity:.55}
+.hidlink{display:inline-flex;align-items:center;gap:6px;width:auto;margin-top:12px;padding:6px 2px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.hidlink .i{width:15px;height:15px}
+.hidtoggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:16px 0 4px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.hidtoggle .i{width:15px;height:15px}
 .ed{display:none}
 body.edit .ed{display:flex}
 .edrow{gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -288,6 +295,8 @@ bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1
 star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
 trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
 plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+eye:'<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+eyeoff:'<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.97 0 8.86 3.08 9.94 6.65a1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.17-4.17"/><path d="M17.48 17.5A10.75 10.75 0 0 1 2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/>',
 search:'<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
 ok:'<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
 sort:'<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
@@ -327,6 +336,9 @@ const rnum = h => parseFloat(String(h.rating || "").replace(",", ".")) || 0;
 /* Sortierung */
 const SORTS = [["price", "Günstigste zuerst"], ["rating", "Beste Bewertung"], ["date", "Früheste zuerst"], ["std", "Eigene Reihenfolge"]];
 const sortMode = () => { const s = sg("ferien2027-sort2"); return SORTS.some(x => x[0] === s) ? s : "price"; };
+const showHid = () => sg("ferien2027-showhid") === "1";
+const visR = r => !r.hidden || showHid();
+const visT = t => !t.hidden || showHid();
 const hotelsRaw = t => D.hotels.filter(h => h.trip_id === t.id);
 const hotelsOf = t => hotelsRaw(t).filter(favOk).sort(sortMode() === "rating" ? (a, b) => rnum(b) - rnum(a) || (a.total2 ?? 1e9) - (b.total2 ?? 1e9) : (a, b) => (a.total2 ?? 1e9) - (b.total2 ?? 1e9));
 const minPrice = t => { const ps = hotelsRaw(t).map(h => pp(h, t)).filter(x => x != null); return ps.length ? Math.min(...ps) : null; };
@@ -440,7 +452,7 @@ function card(t, isBeach) {
   const all = hotelsRaw(t), nMatch = all.filter(isMatch).length, nFav = all.filter(h => favOf(h).length).length;
   const favChip = nMatch ? `<span class="rc hm">${ic("heart")}${nMatch > 1 ? nMatch + " Matches" : "Match"}</span>` : nFav ? `<span class="rc hf" aria-label="${nFav} Favoriten">${ic("heart")}${nFav}</span>` : "";
   const fa = t.flight_auto ? `<span>${esc(t.flight_auto)}${t.flight_url ? ` · <a href="${esc(t.flight_url)}" target="_blank" rel="noopener">ansehen</a>` : ""}</span>` : "";
-  return `<details class="d" id="t-${t.id}" data-t="${t.id}" data-region="${t.region_id}">
+  return `<details class="d${t.hidden ? " hid" : ""}" id="t-${t.id}" data-t="${t.id}" data-region="${t.region_id}">
 <summary>
   <span class="df">${t.flag ? esc(t.flag) : ic("pin")}</span>
   <span class="dm"><b>${esc(t.title)}${t.reco ? `<span class="rc">${ic("star")}Tipp</span>` : ""}${favChip}</b><small>${esc(t.subtitle || "")}</small><small class="dt">${dates}</small></span>
@@ -453,15 +465,16 @@ function card(t, isBeach) {
   <ul class="hs">${hs.map(h => hotelRow(h, t, isBeach)).join("") || '<li class="empty">Noch keine Hotels</li>'}</ul>
   <button class="addbtn ed" data-act="hnew" data-id="${t.id}">${ic("plus")}Hotel hinzufügen</button>
   ${t.note ? `<p class="tn">${ic("bulb")}<span>${esc(t.note)}</span></p>` : ""}
+  <button type="button" class="hidlink" data-act="thide" data-id="${t.id}">${ic(t.hidden ? "eye" : "eyeoff")}${t.hidden ? "Ort wieder einblenden" : "Ort ausblenden"}</button>
 </div>
 </details>`;
 }
 
 function group(r) {
   const isBeach = r.category === "strand";
-  const ts = sortTrips(D.trips.filter(t => t.region_id === r.id)).filter(t => favMode() === "all" || hotelsOf(t).length);
+  const ts = sortTrips(D.trips.filter(t => t.region_id === r.id && visT(t))).filter(t => favMode() === "all" || hotelsOf(t).length);
   if (!ts.length && favMode() !== "all") return "";
-  return `<div class="grp" data-region="${r.id}"><h2>${esc(r.name)} <small>${esc(r.sub || "")}</small>
+  return `<div class="grp${r.hidden ? " hid" : ""}" data-region="${r.id}"><h2>${esc(r.name)} <small>${esc(r.sub || "")}</small><button type="button" class="hidbtn" data-act="rhide" data-id="${r.id}" aria-label="${r.hidden ? "Region einblenden" : "Region ausblenden"}" title="${r.hidden ? "Einblenden" : "Ausblenden"}">${ic(r.hidden ? "eye" : "eyeoff")}</button>
   <span class="ed"><button data-act="redit" data-id="${r.id}">${ic("pencil")}Bearbeiten</button><button class="del" data-act="rdel" data-id="${r.id}">${ic("trash")}Löschen</button></span></h2>
   ${ts.map(t => card(t, isBeach)).join("") || '<p class="empty">Noch keine Reisen</p>'}
   <button class="addbtn ed" data-act="tnew" data-id="${r.id}">${ic("plus")}Reise / Ort in ${esc(r.name)}</button></div>`;
@@ -480,7 +493,10 @@ function listing(regs, cat) {
   const fm = favMode();
   const none = fm === "all" ? "" : `<p class="empty favempty">${ic("heart")}<span>${fm === "both" ? "Noch keine Hotels, die ihr beide mögt." : "Noch keine Favoriten."} Tippe auf ${ic("heart")} bei einem Hotel.</span></p>`;
   // Immer nach Region gruppiert (Reihenfolge der Regionen fix, z. B. Karibik zuoberst); innerhalb der Region nach gewählter Sortierung
-  return (regs.map(group).join("") || none) + `<button class="addbtn ed" data-act="rnew" data-cat="${cat}">${ic("plus")}${cat === "strand" ? "Neue Region / Land" : "Neue Kategorie"}</button>`;
+  const nR = regs.filter(r => r.hidden).length, ids = new Set(regs.map(r => r.id)), nT = D.trips.filter(t => ids.has(t.region_id) && t.hidden).length;
+  const hidTxt = [nR ? `${nR} ${nR > 1 ? "Regionen" : "Region"}` : "", nT ? `${nT} ${nT > 1 ? "Orte" : "Ort"}` : ""].filter(Boolean).join(", ");
+  const hidBar = hidTxt ? `<button type="button" class="hidtoggle" data-act="showhid">${ic(showHid() ? "eyeoff" : "eye")}${hidTxt} ausgeblendet · ${showHid() ? "wieder verstecken" : "anzeigen"}</button>` : "";
+  return (regs.filter(visR).map(group).join("") || none) + hidBar + `<button class="addbtn ed" data-act="rnew" data-cat="${cat}">${ic("plus")}${cat === "strand" ? "Neue Region / Land" : "Neue Kategorie"}</button>`;
 }
 
 function render() {
@@ -510,7 +526,7 @@ function render() {
   </div>
 </header>
 <section class="panel" id="p-strand" data-panel="strand">
-  <div class="seg" role="group" aria-label="Filter">${favChips()}<span class="sep" aria-hidden="true"></span><button data-f="all">Alle</button>${strand.map(r => `<button data-f="${r.id}">${esc(r.name)}</button>`).join("")}</div>
+  <div class="seg" role="group" aria-label="Filter">${favChips()}<span class="sep" aria-hidden="true"></span><button data-f="all">Alle</button>${strand.filter(visR).map(r => `<button data-f="${r.id}">${esc(r.name)}</button>`).join("")}</div>
   ${tools("strand")}
   ${budgetOn() ? `<p class="pnote">Preise total für 2 inkl. Flug · Budget CHF ${chf(budget())}</p>` : ""}
   ${listing(strand, "strand")}
@@ -537,7 +553,9 @@ function render() {
   const ds = [...app.querySelectorAll("details.d")];
   ds.forEach(d => d.addEventListener("toggle", () => { if (d.open && !d._quiet) { ds.forEach(o => { if (o !== d) o.open = false }); setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 30); } d._quiet = false; }));
   sel(sg("ferien2027-tab") || "strand"); filt(f);
-  if (openId) { const d = document.getElementById("t-" + openId); if (d) { d._quiet = true; d.open = true; } }
+  const oid = openId || (!render.done && app.querySelector('[data-panel=strand] details.d:not(.hid)')?.dataset.t);
+  if (oid) { const d = document.getElementById("t-" + oid); if (d) { d._quiet = true; d.open = true; } }
+  render.done = true;
 }
 
 /* forms */
@@ -732,6 +750,14 @@ async function onClick(e) {
   if (a === "lock") { ss(KEY, null); location.reload(); return; }
   if (a === "rnew") return regionForm(null, b.dataset.cat);
   if (a === "redit") return regionForm(D.regions.find(r => r.id === id));
+  if (a === "showhid") { ss("ferien2027-showhid", showHid() ? "0" : "1"); return render(); }
+  if (a === "rhide" || a === "thide") {
+    const isR = a === "rhide", o = (isR ? D.regions : D.trips).find(x => x.id === id); if (!o) return;
+    const v = !o.hidden; o.hidden = v; render();
+    try { await api(isR ? "save_region" : "save_trip", isR ? { region: { id, hidden: v } } : { trip: { id, hidden: v } }); }
+    catch (x) { o.hidden = !v; render(); throw x; }
+    return toast(ic(v ? "eyeoff" : "eye") + (v ? "Ausgeblendet" : "Eingeblendet"));
+  }
   if (a === "rdel") { const r = D.regions.find(x => x.id === id); const n = D.trips.filter(t => t.region_id === id).length; if (!confirm(`Region «${r.name}» löschen?${n ? `\nAuch ${n} Reise(n) mit allen Hotels werden gelöscht.` : ""}`)) return; await api("delete_region", { id }); await reload(); return toast(ic("trash") + "Gelöscht"); }
   if (a === "tnew") return tripForm(null, id);
   if (a === "tedit") return tripForm(D.trips.find(t => t.id === id));
