@@ -325,8 +325,8 @@ const budgetOn = () => sg("ferien2027-budget-on") !== "0";
 const pp = (h, t) => h.total2 == null ? null : Number(h.total2) + 2 * Number(t.flight_pp || 0);
 const rnum = h => parseFloat(String(h.rating || "").replace(",", ".")) || 0;
 /* Sortierung */
-const SORTS = [["std", "Standard"], ["price", "Günstigste zuerst"], ["rating", "Beste Bewertung"], ["date", "Früheste zuerst"]];
-const sortMode = () => { const s = sg("ferien2027-sort"); return SORTS.some(x => x[0] === s) ? s : "std"; };
+const SORTS = [["price", "Günstigste zuerst"], ["rating", "Beste Bewertung"], ["date", "Früheste zuerst"], ["std", "Eigene Reihenfolge"]];
+const sortMode = () => { const s = sg("ferien2027-sort2"); return SORTS.some(x => x[0] === s) ? s : "price"; };
 const hotelsRaw = t => D.hotels.filter(h => h.trip_id === t.id);
 const hotelsOf = t => hotelsRaw(t).filter(favOk).sort(sortMode() === "rating" ? (a, b) => rnum(b) - rnum(a) || (a.total2 ?? 1e9) - (b.total2 ?? 1e9) : (a, b) => (a.total2 ?? 1e9) - (b.total2 ?? 1e9));
 const minPrice = t => { const ps = hotelsRaw(t).map(h => pp(h, t)).filter(x => x != null); return ps.length ? Math.min(...ps) : null; };
@@ -536,7 +536,7 @@ function render() {
   const segs = [...app.querySelectorAll("[data-f]")], grps = [...app.querySelectorAll('[data-panel=strand] .grp, [data-panel=strand] .flat .d')];
   const filt = f => { if (!segs.some(b => b.dataset.f === f)) f = "all"; segs.forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f)); grps.forEach(g => g.hidden = !(f === "all" || g.dataset.region === f)); ss("ferien2027-f2", f); };
   segs.forEach(b => b.onclick = () => filt(b.dataset.f));
-  app.querySelectorAll("[data-sort]").forEach(s => s.onchange = () => { ss("ferien2027-sort", s.value); render(); });
+  app.querySelectorAll("[data-sort]").forEach(s => s.onchange = () => { ss("ferien2027-sort2", s.value); render(); });
   const ds = [...app.querySelectorAll("details.d")];
   ds.forEach(d => d.addEventListener("toggle", () => { if (d.open && !d._quiet) { ds.forEach(o => { if (o !== d) o.open = false }); setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 30); } d._quiet = false; }));
   sel(sg("ferien2027-tab") || "strand"); filt(f);
