@@ -479,11 +479,8 @@ function tools(cat) {
 function listing(regs, cat) {
   const fm = favMode();
   const none = fm === "all" ? "" : `<p class="empty favempty">${ic("heart")}<span>${fm === "both" ? "Noch keine Hotels, die ihr beide mögt." : "Noch keine Favoriten."} Tippe auf ${ic("heart")} bei einem Hotel.</span></p>`;
-  if (sortMode() === "std") return (regs.map(group).join("") || none) + `<button class="addbtn ed" data-act="rnew" data-cat="${cat}">${ic("plus")}${cat === "strand" ? "Neue Region / Land" : "Neue Kategorie"}</button>`;
-  const ids = new Set(regs.map(r => r.id));
-  const ts = sortTrips(D.trips.filter(t => ids.has(t.region_id))).filter(t => fm === "all" || hotelsOf(t).length);
-  return `<div class="flat">${ts.map(t => card(t, cat === "strand")).join("") || none || '<p class="empty">Noch keine Reisen</p>'}</div>
-  <p class="hint ed">${ic("info")}<span>Zum Hinzufügen von Regionen und Reisen die Sortierung «Standard» wählen.</span></p>`;
+  // Immer nach Region gruppiert (Reihenfolge der Regionen fix, z. B. Karibik zuoberst); innerhalb der Region nach gewählter Sortierung
+  return (regs.map(group).join("") || none) + `<button class="addbtn ed" data-act="rnew" data-cat="${cat}">${ic("plus")}${cat === "strand" ? "Neue Region / Land" : "Neue Kategorie"}</button>`;
 }
 
 function render() {
